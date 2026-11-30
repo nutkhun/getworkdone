@@ -1,8 +1,8 @@
 {
   "settings": {
     "siteName": "getworkdone",
-    "logo": "/logo-mark.svg",
-    "favicon": "/logo-mark.svg",
+    "logo": "/logo-mark.png",
+    "favicon": "/favicon-32.png",
     "defaultSeoTitle": "getworkdone — Custom systems that get work done",
     "defaultSeoDescription": "We design and build tailor-made frontend and backend systems for companies that need better workflows, smarter operations, and cleaner data.",
     "language": "en",
@@ -12,15 +12,15 @@
       "link": "/contact"
     },
     "theme": {
-      "background": "#0b0d10",
-      "surface": "#14171c",
-      "text": "#eef0f3",
-      "muted": "#9aa3ad",
-      "accent": "#c6f24e",
-      "accentText": "#0b0d10",
-      "border": "#262b33",
+      "background": "#000000",
+      "surface": "#020508",
+      "text": "#f6f9fb",
+      "muted": "#8d9aa7",
+      "accent": "#29a4ff",
+      "accentText": "#000000",
+      "border": "#14212e",
       "fontHeading": "Space Grotesk",
-      "fontBody": "Inter",
+      "fontBody": "Inter Tight",
       "radius": "14px"
     },
     "customCss": "",
@@ -28,14 +28,35 @@
   },
   "nav": {
     "items": [
-      { "label": "Home", "href": "/" },
-      { "label": "Services", "href": "/services" },
-      { "label": "Process", "href": "/process" },
-      { "label": "Systems", "href": "/systems" },
-      { "label": "Work", "href": "/project-gallery" },
-      { "label": "About", "href": "/about" }
+      {
+        "label": "Home",
+        "href": "/"
+      },
+      {
+        "label": "Services",
+        "href": "/services"
+      },
+      {
+        "label": "Process",
+        "href": "/process"
+      },
+      {
+        "label": "Systems",
+        "href": "/systems"
+      },
+      {
+        "label": "Work",
+        "href": "/project-gallery"
+      },
+      {
+        "label": "About",
+        "href": "/about"
+      }
     ],
-    "cta": { "label": "Start a Project", "href": "/contact" }
+    "cta": {
+      "label": "Start a Project",
+      "href": "/contact"
+    }
   },
   "footer": {
     "tagline": "Custom frontend and backend systems for companies.",
@@ -47,24 +68,48 @@
       {
         "title": "Company",
         "links": [
-          { "label": "About", "href": "/about" },
-          { "label": "Process", "href": "/process" },
-          { "label": "Project Gallery", "href": "/project-gallery" }
+          {
+            "label": "About",
+            "href": "/about"
+          },
+          {
+            "label": "Process",
+            "href": "/process"
+          },
+          {
+            "label": "Project Gallery",
+            "href": "/project-gallery"
+          }
         ]
       },
       {
         "title": "Build",
         "links": [
-          { "label": "Services", "href": "/services" },
-          { "label": "Systems", "href": "/systems" },
-          { "label": "Start a Project", "href": "/contact" }
+          {
+            "label": "Services",
+            "href": "/services"
+          },
+          {
+            "label": "Systems",
+            "href": "/systems"
+          },
+          {
+            "label": "Start a Project",
+            "href": "/contact"
+          }
         ]
       },
       {
         "title": "Contact",
         "links": [
-          { "label": "hello@getworkdone.space", "href": "mailto:hello@getworkdone.space" },
-          { "label": "+66 91 419 9491", "href": "tel:+66914199491" }
+          {
+            "label": "hello@getworkdone.space",
+            "href": "mailto:hello@getworkdone.space"
+          },
+          {
+            "label": "+66 91 419 9491",
+            "href": "tel:+66914199491"
+          }
         ]
       }
     ],
@@ -89,8 +134,16 @@
             "heading": "Custom systems that get work done.",
             "body": "We design and build tailor-made frontend and backend systems for companies that need better workflows, smarter operations, and cleaner data.",
             "buttons": [
-              { "label": "Start a Project", "href": "/contact", "style": "primary" },
-              { "label": "Explore Systems", "href": "/systems", "style": "secondary" }
+              {
+                "label": "Start a Project",
+                "href": "/contact",
+                "style": "primary"
+              },
+              {
+                "label": "Explore Systems",
+                "href": "/systems",
+                "style": "secondary"
+              }
             ],
             "tagline": "Inventory. HR. Finance. Operations. Reports. Approvals. Dashboards. Built around the way your business actually works."
           }
@@ -109,76 +162,184 @@
                 "label": "Warehouse",
                 "title": "Order to shipment",
                 "steps": [
-                  { "title": "Order in", "body": "An order arrives from the shop, a rep, or a form. Nobody re-types it." },
-                  { "title": "Reserved", "body": "Stock is reserved the moment the order lands, so nothing is sold twice." },
-                  { "title": "Picking", "body": "A pick list goes to the right person with bin locations, in walking order." },
-                  { "title": "Packed", "body": "Packing is scanned and checked against the order before it leaves." },
-                  { "title": "Shipped", "body": "Tracking goes to the customer and the day's numbers update on their own." }
+                  {
+                    "title": "Order in",
+                    "body": "An order arrives from the shop, a rep, or a form. Nobody re-types it."
+                  },
+                  {
+                    "title": "Reserved",
+                    "body": "Stock is reserved the moment the order lands, so nothing is sold twice."
+                  },
+                  {
+                    "title": "Picking",
+                    "body": "A pick list goes to the right person with bin locations, in walking order."
+                  },
+                  {
+                    "title": "Packed",
+                    "body": "Packing is scanned and checked against the order before it leaves."
+                  },
+                  {
+                    "title": "Shipped",
+                    "body": "Tracking goes to the customer and the day's numbers update on their own."
+                  }
                 ],
                 "stats": [
-                  { "label": "Orders today", "value": "128" },
-                  { "label": "Picked", "value": "96" },
-                  { "label": "Shipped", "value": "71" },
-                  { "label": "Avg. pick time", "value": "4m 12s" }
+                  {
+                    "label": "Orders today",
+                    "value": "128"
+                  },
+                  {
+                    "label": "Picked",
+                    "value": "96"
+                  },
+                  {
+                    "label": "Shipped",
+                    "value": "71"
+                  },
+                  {
+                    "label": "Avg. pick time",
+                    "value": "4m 12s"
+                  }
                 ]
               },
               {
                 "label": "Documents",
                 "title": "Request to signed file",
                 "steps": [
-                  { "title": "Uploaded", "body": "A document comes in and is tagged to the right client and project." },
-                  { "title": "Reviewed", "body": "The right reviewer is notified and comments stay on the file." },
-                  { "title": "Approved", "body": "Approval is one click, with a timestamped audit trail." },
-                  { "title": "Filed", "body": "The final version is filed where everyone can find it." }
+                  {
+                    "title": "Uploaded",
+                    "body": "A document comes in and is tagged to the right client and project."
+                  },
+                  {
+                    "title": "Reviewed",
+                    "body": "The right reviewer is notified and comments stay on the file."
+                  },
+                  {
+                    "title": "Approved",
+                    "body": "Approval is one click, with a timestamped audit trail."
+                  },
+                  {
+                    "title": "Filed",
+                    "body": "The final version is filed where everyone can find it."
+                  }
                 ],
                 "stats": [
-                  { "label": "In review", "value": "14" },
-                  { "label": "Approved today", "value": "22" },
-                  { "label": "Avg. turnaround", "value": "3h" }
+                  {
+                    "label": "In review",
+                    "value": "14"
+                  },
+                  {
+                    "label": "Approved today",
+                    "value": "22"
+                  },
+                  {
+                    "label": "Avg. turnaround",
+                    "value": "3h"
+                  }
                 ]
               },
               {
                 "label": "Logistics",
                 "title": "Booking to delivery",
                 "steps": [
-                  { "title": "Booked", "body": "A shipment is booked with pickup, drop-off and cargo details." },
-                  { "title": "Dispatched", "body": "A driver and vehicle are assigned based on route and load." },
-                  { "title": "In transit", "body": "Status updates arrive without anyone phoning the driver." },
-                  { "title": "Delivered", "body": "Proof of delivery is captured and the invoice is raised." }
+                  {
+                    "title": "Booked",
+                    "body": "A shipment is booked with pickup, drop-off and cargo details."
+                  },
+                  {
+                    "title": "Dispatched",
+                    "body": "A driver and vehicle are assigned based on route and load."
+                  },
+                  {
+                    "title": "In transit",
+                    "body": "Status updates arrive without anyone phoning the driver."
+                  },
+                  {
+                    "title": "Delivered",
+                    "body": "Proof of delivery is captured and the invoice is raised."
+                  }
                 ],
                 "stats": [
-                  { "label": "Active trips", "value": "36" },
-                  { "label": "On time", "value": "94%" },
-                  { "label": "Delivered", "value": "212" }
+                  {
+                    "label": "Active trips",
+                    "value": "36"
+                  },
+                  {
+                    "label": "On time",
+                    "value": "94%"
+                  },
+                  {
+                    "label": "Delivered",
+                    "value": "212"
+                  }
                 ]
               },
               {
                 "label": "Team workflow",
                 "title": "Request to done",
                 "steps": [
-                  { "title": "Requested", "body": "Work is requested through one form, not six chat threads." },
-                  { "title": "Assigned", "body": "It lands with the right owner and a due date." },
-                  { "title": "In progress", "body": "Everyone sees status without asking for an update." },
-                  { "title": "Done", "body": "Completion is logged and feeds the weekly report." }
+                  {
+                    "title": "Requested",
+                    "body": "Work is requested through one form, not six chat threads."
+                  },
+                  {
+                    "title": "Assigned",
+                    "body": "It lands with the right owner and a due date."
+                  },
+                  {
+                    "title": "In progress",
+                    "body": "Everyone sees status without asking for an update."
+                  },
+                  {
+                    "title": "Done",
+                    "body": "Completion is logged and feeds the weekly report."
+                  }
                 ],
                 "stats": [
-                  { "label": "Open tasks", "value": "48" },
-                  { "label": "Closed this week", "value": "131" }
+                  {
+                    "label": "Open tasks",
+                    "value": "48"
+                  },
+                  {
+                    "label": "Closed this week",
+                    "value": "131"
+                  }
                 ]
               },
               {
                 "label": "HR",
                 "title": "Leave request to payroll",
                 "steps": [
-                  { "title": "Requested", "body": "An employee requests leave from their phone." },
-                  { "title": "Approved", "body": "Their manager approves it in one tap, with the team calendar in view." },
-                  { "title": "Recorded", "body": "Balances update and the calendar blocks the dates." },
-                  { "title": "Payroll", "body": "Payroll picks it up automatically at month end." }
+                  {
+                    "title": "Requested",
+                    "body": "An employee requests leave from their phone."
+                  },
+                  {
+                    "title": "Approved",
+                    "body": "Their manager approves it in one tap, with the team calendar in view."
+                  },
+                  {
+                    "title": "Recorded",
+                    "body": "Balances update and the calendar blocks the dates."
+                  },
+                  {
+                    "title": "Payroll",
+                    "body": "Payroll picks it up automatically at month end."
+                  }
                 ],
                 "stats": [
-                  { "label": "Employees", "value": "84" },
-                  { "label": "On leave today", "value": "5" },
-                  { "label": "Pending approvals", "value": "3" }
+                  {
+                    "label": "Employees",
+                    "value": "84"
+                  },
+                  {
+                    "label": "On leave today",
+                    "value": "5"
+                  },
+                  {
+                    "label": "Pending approvals",
+                    "value": "3"
+                  }
                 ]
               }
             ]
@@ -190,7 +351,16 @@
           "hidden": false,
           "data": {
             "heading": "",
-            "items": ["Inventory", "HR & Payroll", "Finance", "Operations", "Approvals", "Reporting", "Dashboards", "Automation"]
+            "items": [
+              "Inventory",
+              "HR & Payroll",
+              "Finance",
+              "Operations",
+              "Approvals",
+              "Reporting",
+              "Dashboards",
+              "Automation"
+            ]
           }
         },
         {
@@ -204,10 +374,22 @@
             "body": "Many companies rely on spreadsheets, disconnected tools, manual approvals, repeated data entry, scattered files, and reports that take too long to prepare. We start by understanding your workflow first.",
             "columns": 4,
             "items": [
-              { "title": "Your data lives in six places", "body": "Spreadsheets, chat threads, shared folders and three different platforms that don't talk to each other." },
-              { "title": "The same work, typed twice", "body": "Orders, requests and numbers get re-entered by hand, and every copy is a chance for a mistake." },
-              { "title": "Approvals disappear", "body": "A request sits in someone's inbox for four days, and nobody knows where it is." },
-              { "title": "Reports take a day to make", "body": "Collect, clean, check, format. By the time it's ready, the numbers are already old." }
+              {
+                "title": "Your data lives in six places",
+                "body": "Spreadsheets, chat threads, shared folders and three different platforms that don't talk to each other."
+              },
+              {
+                "title": "The same work, typed twice",
+                "body": "Orders, requests and numbers get re-entered by hand, and every copy is a chance for a mistake."
+              },
+              {
+                "title": "Approvals disappear",
+                "body": "A request sits in someone's inbox for four days, and nobody knows where it is."
+              },
+              {
+                "title": "Reports take a day to make",
+                "body": "Collect, clean, check, format. By the time it's ready, the numbers are already old."
+              }
             ],
             "buttons": []
           }
@@ -221,8 +403,14 @@
             "eyebrow": "Our approach",
             "heading": "Like a tailor-made suit for your workflow.",
             "body": "Every company has different departments, approval structures, roles, and reporting formats. We measure, map, design, and adjust until the system fits.",
-            "left": { "title": "Off-the-rack software", "subtitle": "Generic. Disconnected. Confusing." },
-            "right": { "title": "Tailor-made system", "subtitle": "Clean. Connected. Customized." },
+            "left": {
+              "title": "Off-the-rack software",
+              "subtitle": "Generic. Disconnected. Confusing."
+            },
+            "right": {
+              "title": "Tailor-made system",
+              "subtitle": "Clean. Connected. Customized."
+            },
             "closing": "We cut, measure, adjust, and build until it fits. Every screen, input, permission, and report — customized."
           }
         },
@@ -237,11 +425,26 @@
             "body": "",
             "columns": 3,
             "items": [
-              { "title": "Frontend systems", "body": "Role-based screens for mobile and desktop, built for daily use." },
-              { "title": "Backend systems", "body": "Structured data, workflow rules and audit trails." },
-              { "title": "Dashboards & reporting", "body": "Real-time KPIs, scheduled exports and executive summaries." }
+              {
+                "title": "Frontend systems",
+                "body": "Role-based screens for mobile and desktop, built for daily use."
+              },
+              {
+                "title": "Backend systems",
+                "body": "Structured data, workflow rules and audit trails."
+              },
+              {
+                "title": "Dashboards & reporting",
+                "body": "Real-time KPIs, scheduled exports and executive summaries."
+              }
             ],
-            "buttons": [{ "label": "All services", "href": "/services", "style": "secondary" }]
+            "buttons": [
+              {
+                "label": "All services",
+                "href": "/services",
+                "style": "secondary"
+              }
+            ]
           }
         },
         {
@@ -254,10 +457,22 @@
             "heading": "Four steps. No surprises.",
             "body": "",
             "items": [
-              { "title": "Map", "body": "We sit with your team and document how the work really flows today." },
-              { "title": "Design", "body": "Screens, roles, and rules — agreed before a line of code is written." },
-              { "title": "Build", "body": "Frontend, backend, and database, delivered in working pieces you can see." },
-              { "title": "Fit", "body": "We adjust against real use until the system matches the business." }
+              {
+                "title": "Map",
+                "body": "We sit with your team and document how the work really flows today."
+              },
+              {
+                "title": "Design",
+                "body": "Screens, roles, and rules — agreed before a line of code is written."
+              },
+              {
+                "title": "Build",
+                "body": "Frontend, backend, and database, delivered in working pieces you can see."
+              },
+              {
+                "title": "Fit",
+                "body": "We adjust against real use until the system matches the business."
+              }
             ]
           }
         },
@@ -269,8 +484,16 @@
             "heading": "Ready to build a system that fits your business?",
             "body": "Tell us what is slowing your team down. We'll map it with you and design the system that gets it done.",
             "buttons": [
-              { "label": "Start a Project", "href": "/contact", "style": "primary" },
-              { "label": "See our process", "href": "/process", "style": "secondary" }
+              {
+                "label": "Start a Project",
+                "href": "/contact",
+                "style": "primary"
+              },
+              {
+                "label": "See our process",
+                "href": "/process",
+                "style": "secondary"
+              }
             ],
             "note": "No generic templates. No unnecessary complexity. Just the system your business actually needs."
           }
@@ -303,9 +526,18 @@
           "hidden": false,
           "data": {
             "items": [
-              { "label": "Service areas", "value": "8" },
-              { "label": "Scope", "value": "End to end" },
-              { "label": "Templates used", "value": "None" }
+              {
+                "label": "Service areas",
+                "value": "8"
+              },
+              {
+                "label": "Scope",
+                "value": "End to end"
+              },
+              {
+                "label": "Templates used",
+                "value": "None"
+              }
             ]
           }
         },
@@ -320,14 +552,38 @@
             "body": "",
             "columns": 2,
             "items": [
-              { "title": "Frontend Systems", "body": "Role-based screens, portals and internal apps your team actually wants to use, on mobile and desktop." },
-              { "title": "Backend Systems", "body": "Databases, APIs, workflow rules, permissions and audit trails that keep data clean and connected." },
-              { "title": "Inventory Systems", "body": "Stock management, product movement, warehouse tracking, low-stock alerts, purchase flows and real-time inventory reports." },
-              { "title": "HR Systems", "body": "Employee records, attendance, leave requests, onboarding, performance tracking, payroll support and internal approvals." },
-              { "title": "Finance Systems", "body": "Expense tracking, payment approvals, invoices, budget monitoring, financial dashboards and management reports." },
-              { "title": "Custom Dashboards & Reports", "body": "Live KPIs and reports built around the numbers your management actually looks at." },
-              { "title": "Workflow Automation", "body": "Notifications, hand-offs and routine steps that run on their own instead of waiting on a person." },
-              { "title": "Custom Corporate Tools", "body": "Anything specific to how your company works that off-the-shelf software doesn't cover." }
+              {
+                "title": "Frontend Systems",
+                "body": "Role-based screens, portals and internal apps your team actually wants to use, on mobile and desktop."
+              },
+              {
+                "title": "Backend Systems",
+                "body": "Databases, APIs, workflow rules, permissions and audit trails that keep data clean and connected."
+              },
+              {
+                "title": "Inventory Systems",
+                "body": "Stock management, product movement, warehouse tracking, low-stock alerts, purchase flows and real-time inventory reports."
+              },
+              {
+                "title": "HR Systems",
+                "body": "Employee records, attendance, leave requests, onboarding, performance tracking, payroll support and internal approvals."
+              },
+              {
+                "title": "Finance Systems",
+                "body": "Expense tracking, payment approvals, invoices, budget monitoring, financial dashboards and management reports."
+              },
+              {
+                "title": "Custom Dashboards & Reports",
+                "body": "Live KPIs and reports built around the numbers your management actually looks at."
+              },
+              {
+                "title": "Workflow Automation",
+                "body": "Notifications, hand-offs and routine steps that run on their own instead of waiting on a person."
+              },
+              {
+                "title": "Custom Corporate Tools",
+                "body": "Anything specific to how your company works that off-the-shelf software doesn't cover."
+              }
             ],
             "buttons": []
           }
@@ -355,7 +611,13 @@
           "data": {
             "heading": "Have a workflow that needs fixing?",
             "body": "Tell us about it and we'll show you what the system could look like.",
-            "buttons": [{ "label": "Start a Project", "href": "/contact", "style": "primary" }],
+            "buttons": [
+              {
+                "label": "Start a Project",
+                "href": "/contact",
+                "style": "primary"
+              }
+            ],
             "note": ""
           }
         }
@@ -391,10 +653,22 @@
             "heading": "How a project runs",
             "body": "",
             "items": [
-              { "title": "Map", "body": "We sit with your team and document how the work really flows today." },
-              { "title": "Design", "body": "Screens, roles, and rules — agreed before a line of code is written." },
-              { "title": "Build", "body": "Frontend, backend, and database, delivered in working pieces you can see." },
-              { "title": "Fit", "body": "We adjust against real use until the system matches the business." }
+              {
+                "title": "Map",
+                "body": "We sit with your team and document how the work really flows today."
+              },
+              {
+                "title": "Design",
+                "body": "Screens, roles, and rules — agreed before a line of code is written."
+              },
+              {
+                "title": "Build",
+                "body": "Frontend, backend, and database, delivered in working pieces you can see."
+              },
+              {
+                "title": "Fit",
+                "body": "We adjust against real use until the system matches the business."
+              }
             ]
           }
         },
@@ -405,7 +679,13 @@
           "data": {
             "heading": "Let's map your workflow.",
             "body": "",
-            "buttons": [{ "label": "Start a Project", "href": "/contact", "style": "primary" }],
+            "buttons": [
+              {
+                "label": "Start a Project",
+                "href": "/contact",
+                "style": "primary"
+              }
+            ],
             "note": ""
           }
         }
@@ -437,9 +717,18 @@
           "hidden": false,
           "data": {
             "items": [
-              { "label": "Modules", "value": "12" },
-              { "label": "Departments", "value": "5" },
-              { "label": "You pick", "value": "Only what fits" }
+              {
+                "label": "Modules",
+                "value": "12"
+              },
+              {
+                "label": "Departments",
+                "value": "5"
+              },
+              {
+                "label": "You pick",
+                "value": "Only what fits"
+              }
             ]
           }
         },
@@ -452,18 +741,78 @@
             "allLabel": "All",
             "linkLabel": "View details →",
             "items": [
-              { "title": "Inventory Management", "category": "Operations", "body": "Stock levels, movements, locations and reorder alerts.", "href": "/contact" },
-              { "title": "HR Management", "category": "People", "body": "Employee records, leave, attendance and onboarding.", "href": "/contact" },
-              { "title": "Finance Dashboard", "category": "Finance", "body": "Cash, spend and budget at a glance.", "href": "/contact" },
-              { "title": "Approval Workflow", "category": "Operations", "body": "Requests that route themselves and never get lost.", "href": "/contact" },
-              { "title": "Procurement System", "category": "Operations", "body": "Purchase requests, quotes, POs and receiving.", "href": "/contact" },
-              { "title": "CRM System", "category": "Sales", "body": "Leads, deals and customer history in one place.", "href": "/contact" },
-              { "title": "Sales Tracking", "category": "Sales", "body": "Targets, pipeline and performance by rep.", "href": "/contact" },
-              { "title": "Document Management", "category": "Operations", "body": "Versioned files with review and approval.", "href": "/contact" },
-              { "title": "Operations Dashboard", "category": "Reports", "body": "The day's work and exceptions, live.", "href": "/contact" },
-              { "title": "Staff Portal", "category": "People", "body": "Self-service for requests, payslips and announcements.", "href": "/contact" },
-              { "title": "Customer Portal", "category": "Sales", "body": "Orders, status and documents for your customers.", "href": "/contact" },
-              { "title": "Executive Reporting", "category": "Reports", "body": "Scheduled summaries for management.", "href": "/contact" }
+              {
+                "title": "Inventory Management",
+                "category": "Operations",
+                "body": "Stock levels, movements, locations and reorder alerts.",
+                "href": "/contact"
+              },
+              {
+                "title": "HR Management",
+                "category": "People",
+                "body": "Employee records, leave, attendance and onboarding.",
+                "href": "/contact"
+              },
+              {
+                "title": "Finance Dashboard",
+                "category": "Finance",
+                "body": "Cash, spend and budget at a glance.",
+                "href": "/contact"
+              },
+              {
+                "title": "Approval Workflow",
+                "category": "Operations",
+                "body": "Requests that route themselves and never get lost.",
+                "href": "/contact"
+              },
+              {
+                "title": "Procurement System",
+                "category": "Operations",
+                "body": "Purchase requests, quotes, POs and receiving.",
+                "href": "/contact"
+              },
+              {
+                "title": "CRM System",
+                "category": "Sales",
+                "body": "Leads, deals and customer history in one place.",
+                "href": "/contact"
+              },
+              {
+                "title": "Sales Tracking",
+                "category": "Sales",
+                "body": "Targets, pipeline and performance by rep.",
+                "href": "/contact"
+              },
+              {
+                "title": "Document Management",
+                "category": "Operations",
+                "body": "Versioned files with review and approval.",
+                "href": "/contact"
+              },
+              {
+                "title": "Operations Dashboard",
+                "category": "Reports",
+                "body": "The day's work and exceptions, live.",
+                "href": "/contact"
+              },
+              {
+                "title": "Staff Portal",
+                "category": "People",
+                "body": "Self-service for requests, payslips and announcements.",
+                "href": "/contact"
+              },
+              {
+                "title": "Customer Portal",
+                "category": "Sales",
+                "body": "Orders, status and documents for your customers.",
+                "href": "/contact"
+              },
+              {
+                "title": "Executive Reporting",
+                "category": "Reports",
+                "body": "Scheduled summaries for management.",
+                "href": "/contact"
+              }
             ]
           }
         }
@@ -496,9 +845,27 @@
           "data": {
             "heading": "",
             "items": [
-              { "title": "Warehouse operations system", "tag": "Inventory", "body": "Order, pick, pack and ship in one flow, with live stock.", "image": "", "href": "" },
-              { "title": "HR & leave portal", "tag": "HR", "body": "Leave requests and approvals from mobile, feeding payroll.", "image": "", "href": "" },
-              { "title": "Finance approvals dashboard", "tag": "Finance", "body": "Expense and payment approvals with a full audit trail.", "image": "", "href": "" }
+              {
+                "title": "Warehouse operations system",
+                "tag": "Inventory",
+                "body": "Order, pick, pack and ship in one flow, with live stock.",
+                "image": "",
+                "href": ""
+              },
+              {
+                "title": "HR & leave portal",
+                "tag": "HR",
+                "body": "Leave requests and approvals from mobile, feeding payroll.",
+                "image": "",
+                "href": ""
+              },
+              {
+                "title": "Finance approvals dashboard",
+                "tag": "Finance",
+                "body": "Expense and payment approvals with a full audit trail.",
+                "image": "",
+                "href": ""
+              }
             ]
           }
         }
@@ -530,9 +897,18 @@
           "hidden": false,
           "data": {
             "items": [
-              { "label": "Founded", "value": "2026" },
-              { "label": "Based in", "value": "Thailand" },
-              { "label": "Focus", "value": "Custom systems" }
+              {
+                "label": "Founded",
+                "value": "2026"
+              },
+              {
+                "label": "Based in",
+                "value": "Thailand"
+              },
+              {
+                "label": "Focus",
+                "value": "Custom systems"
+              }
             ]
           }
         },
@@ -565,7 +941,13 @@
           "data": {
             "heading": "Let's map your workflow.",
             "body": "",
-            "buttons": [{ "label": "Start a Project", "href": "/contact", "style": "primary" }],
+            "buttons": [
+              {
+                "label": "Start a Project",
+                "href": "/contact",
+                "style": "primary"
+              }
+            ],
             "note": ""
           }
         }
