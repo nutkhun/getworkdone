@@ -1,0 +1,8 @@
+node_modules
+data/content.json
+data/revisions
+data/auth.json
+data/secret.key
+data/messages.json
+public/uploads/*
+.env

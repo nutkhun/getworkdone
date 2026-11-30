@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Admin · getworkdone</title>
+<link rel="icon" href="/logo-mark.svg">
+<link rel="stylesheet" href="/admin/admin.css">
+</head>
+<body>
+<div class="app">
+  <aside class="side" id="side">
+    <div class="brand"><img src="/logo-mark.svg" alt="" width="26" height="26"><b>getworkdone</b><span class="pill">Admin</span></div>
+    <nav class="side-nav">
+      <a href="#/" data-view="overview"><i>◎</i>Overview</a>
+      <div class="side-label">Website</div>
+      <a href="#/pages" data-view="pages"><i>▤</i>Pages &amp; sections</a>
+      <a href="#/nav" data-view="nav"><i>☰</i>Menu</a>
+      <a href="#/footer" data-view="footer"><i>▁</i>Footer</a>
+      <a href="#/settings" data-view="settings"><i>✦</i>Brand, theme &amp; SEO</a>
+      <a href="#/media" data-view="media"><i>▧</i>Media</a>
+      <div class="side-label">Manage</div>
+      <a href="#/inbox" data-view="inbox"><i>✉</i>Inbox <span class="badge" id="unread" hidden></span></a>
+      <a href="#/history" data-view="history"><i>↺</i>History</a>
+      <a href="#/account" data-view="account"><i>◉</i>Admins &amp; password</a>
+      <a href="#/advanced" data-view="advanced"><i>{ }</i>Advanced</a>
+    </nav>
+    <div class="side-foot">
+      <a href="/" target="_blank" rel="noopener">View website ↗</a>
+      <button class="link" id="logout">Sign out <span id="me"></span></button>
+    </div>
+  </aside>
+  <div class="main">
+    <header class="top">
+      <button class="icon-btn menu-toggle" id="menuToggle" aria-label="Menu">☰</button>
+      <div class="crumbs" id="crumbs"></div>
+      <div class="top-actions">
+        <span class="status" id="status"></span>
+        <button class="btn" id="previewBtn">Preview</button>
+        <button class="btn" id="discardBtn" hidden>Discard</button>
+        <button class="btn primary" id="saveBtn" disabled>Publish changes</button>
+      </div>
+    </header>
+    <div class="view" id="view"><p class="muted pad">Loading…</p></div>
+  </div>
+</div>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+<datalist id="page-links"></datalist>
+<datalist id="font-list">
+  <option>Inter</option><option>Space Grotesk</option><option>Manrope</option><option>DM Sans</option><option>Plus Jakarta Sans</option>
+  <option>Outfit</option><option>Sora</option><option>IBM Plex Sans</option><option>IBM Plex Sans Thai</option><option>Noto Sans Thai</option>
+  <option>Prompt</option><option>Kanit</option><option>Sarabun</option><option>Poppins</option><option>Montserrat</option><option>Playfair Display</option>
+</datalist>
+<script src="/admin/admin.js"></script>
+</body>
+</html>

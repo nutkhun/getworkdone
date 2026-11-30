@@ -1,0 +1,16 @@
+{
+  "name": "getworkdone-cms",
+  "version": "1.0.0",
+  "private": true,
+  "description": "getworkdone.space website with a built-in admin dashboard for editing all frontend content.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "reset-content": "node scripts/reset-content.js"
+  },
+  "engines": { "node": ">=18" },
+  "dependencies": {
+    "express": "4.22.2"
+  }
+}
