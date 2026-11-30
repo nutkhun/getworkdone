@@ -100,7 +100,7 @@ async function publish() {
     const out = await api('/content', { method: 'PUT', body: { content: S.content, baseUpdatedAt: JSON.parse(S.savedJson).updatedAt || '' } });
     S.content.updatedAt = out.updatedAt;
     S.savedJson = JSON.stringify(S.content);
-    toast('Published — the live site is updated.');
+    toast(out.message || 'Published.');
   } catch (e) {
     if (e.status === 409) {
       const ok = await confirmBox('Someone else published first',
@@ -320,6 +320,8 @@ const SETTINGS_TABS = {
     { key: 'favicon', label: 'Favicon (browser tab icon)', kind: 'image' },
     { key: 'defaultSeoTitle', label: 'Home page / default SEO title', kind: 'text', wide: true },
     { key: 'defaultSeoDescription', label: 'Default SEO description', kind: 'textarea', rows: 2 },
+    { key: 'contactEndpoint', label: 'Contact form endpoint', kind: 'url', wide: true,
+      help: 'Where the contact form sends messages. Filled in automatically when the admin runs on Render; leave blank otherwise.' },
   ],
   'Colors & fonts': [
     { key: 'theme', label: 'Theme', kind: 'group', fields: [
@@ -632,9 +634,9 @@ async function vInbox() {
 async function vHistory() {
   setCrumbs('History');
   const revs = await api('/revisions');
-  return h('div', {}, head('History', 'Every publish saves the previous version (last 100 kept). Preview any version or roll back to it.'),
+  return h('div', {}, head('History', S.mode === 'github' ? 'Every publish is a commit in the GitHub repo. Preview any version or roll back to it.' : 'Every publish saves the previous version (last 100 kept). Preview any version or roll back to it.'),
     h('div', { class: 'panel' }, revs.length ? h('div', { class: 'rows' }, revs.map((r) => h('div', { class: 'row' },
-      h('div', { class: 'grow' }, h('div', { class: 'title' }, fmtDate(r.savedAt)), h('div', { class: 'sub' }, `Replaced by ${r.author || 'admin'}${r.note ? ` — ${r.note}` : ''}`)),
+      h('div', { class: 'grow' }, h('div', { class: 'title' }, fmtDate(r.savedAt)), h('div', { class: 'sub' }, `${r.note || 'Version'} — by ${r.author || 'admin'}`)),
       h('button', { class: 'btn sm', onclick: async () => openPreview('', await api(`/revisions/${r.id}`)) }, 'Preview'),
       h('button', { class: 'btn sm', onclick: async () => {
         if (isDirty() && !(await confirmBox('Unpublished edits', 'Restoring discards your unpublished edits. Continue?', 'Continue', false))) return;
@@ -729,7 +731,8 @@ async function loadContent() {
 
 async function init() {
   const [me, schemas] = await Promise.all([api('/me'), api('/schemas')]);
-  S.me = me.username; S.schemas = schemas;
+  S.me = me.username; S.schemas = schemas; S.mode = me.mode;
+  $('.side-foot a').href = me.siteUrl || '/';
   $('#me').textContent = `(${S.me})`;
   await loadContent();
   // Offer to recover edits from a closed tab / expired session.
