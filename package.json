@@ -1,16 +1,16 @@
 {
-  "name": "getworkdone-cms",
-  "version": "1.0.0",
+  "name": "getworkdone",
+  "version": "2.0.0",
   "private": true,
-  "description": "getworkdone.space website with a built-in admin dashboard for editing all frontend content.",
-  "main": "server.js",
+  "description": "getworkdone.space website and admin dashboard, deployed on Cloudflare Pages from GitHub.",
   "scripts": {
-    "start": "node server.js",
-    "dev": "node --watch server.js",
-    "reset-content": "node scripts/reset-content.js"
+    "build": "node scripts/build.js",
+    "dev": "node scripts/dev.js"
   },
   "engines": { "node": ">=18" },
-  "dependencies": {
-    "express": "4.22.2"
+  "gwd": {
+    "repo": "nutkhun/getworkdone",
+    "branch": "main",
+    "siteUrl": "https://getworkdone.space"
   }
 }

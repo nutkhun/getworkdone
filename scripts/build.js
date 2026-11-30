@@ -1,0 +1,50 @@
+// Builds the whole site into dist/ for Cloudflare Pages:
+//   dist/<page>/index.html   static pages rendered from data/content.json
+//   dist/admin/              the admin dashboard (talks to GitHub from the browser)
+'use strict';
+const fs = require('fs');
+const path = require('path');
+const { renderPage, render404 } = require('../lib/render');
+const pkg = require('../package.json');
+
+const ROOT = path.join(__dirname, '..');
+const OUT = path.join(ROOT, 'dist');
+const cfg = { repo: pkg.gwd.repo, branch: pkg.gwd.branch, siteUrl: pkg.gwd.siteUrl.replace(/\/$/, '') };
+const content = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/content.json'), 'utf8'));
+
+fs.rmSync(OUT, { recursive: true, force: true });
+const skipHidden = (src) => !path.basename(src).startsWith('.');
+fs.cpSync(path.join(ROOT, 'public'), OUT, { recursive: true, filter: skipHidden });
+
+// Pages
+const pages = content.pages.filter((p) => p.published);
+for (const page of pages) {
+  fs.mkdirSync(path.join(OUT, page.slug), { recursive: true });
+  fs.writeFileSync(path.join(OUT, page.slug, 'index.html'), renderPage(content, page, { path: `/${page.slug}` }));
+}
+fs.writeFileSync(path.join(OUT, '404.html'), render404(content));
+fs.writeFileSync(path.join(OUT, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${pages.map((p) => `<url><loc>${cfg.siteUrl}/${p.slug}</loc></url>`).join('')}</urlset>\n`);
+fs.writeFileSync(path.join(OUT, 'robots.txt'), `User-agent: *\nDisallow: /admin\nDisallow: /api\nSitemap: ${cfg.siteUrl}/sitemap.xml\n`);
+
+// Admin
+fs.cpSync(path.join(ROOT, 'admin'), path.join(OUT, 'admin'), { recursive: true, filter: skipHidden });
+fs.mkdirSync(path.join(OUT, 'admin/lib'), { recursive: true });
+for (const f of ['render.js', 'schemas.js']) fs.copyFileSync(path.join(ROOT, 'lib', f), path.join(OUT, 'admin/lib', f));
+fs.writeFileSync(path.join(OUT, 'admin/config.js'), `window.GWD_CONFIG = ${JSON.stringify(cfg)};\n`);
+
+// Cloudflare Pages headers
+fs.writeFileSync(path.join(OUT, '_headers'), `/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Frame-Options: SAMEORIGIN
+/admin/*
+  X-Frame-Options: DENY
+  Referrer-Policy: no-referrer
+  Cache-Control: no-store
+  X-Robots-Tag: noindex
+/uploads/*
+  Content-Security-Policy: default-src 'none'; img-src 'self'; style-src 'unsafe-inline'
+  Cache-Control: public, max-age=86400
+`);
+
+console.log(`Built ${pages.length} pages + admin into dist/ (repo ${cfg.repo}, ${cfg.siteUrl})`);
