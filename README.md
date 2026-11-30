@@ -1,66 +1,75 @@
 # getworkdone.space
 
-The getworkdone.space website, plus an admin dashboard where you can change all of its text,
-menus, pages, images, colors and SEO without touching code.
+The getworkdone.space website, plus an admin dashboard at **/admin** where you can change all of its
+text, menus, pages, images, colors and SEO without touching code.
 
 ```
- Admin dashboard (Render)  ── Publish ──▶  this GitHub repo  ── Actions ──▶  GitHub Pages
- getworkdone-admin.onrender.com/admin      data/content.json                 getworkdone.space
-                                           public/uploads/
+ GitHub repo (nutkhun/getworkdone)  ──merge to main──▶  Cloudflare Pages  ──▶  getworkdone.space
+        ▲                                                  (builds dist/, runs /functions)
+        │ pull request
+ Admin dashboard (getworkdone.space/admin)
 ```
 
-- **The live site** is static HTML built from `data/content.json` by `.github/workflows/pages.yml` on every push to `main`.
-- **The admin dashboard** is a small Node server (`server.js`). Clicking **Publish** commits `data/content.json`, or an uploaded image, to this repo, and the site rebuilds in about a minute.
-- **History** is the repo's commit history. You can preview or restore any version from the admin.
-- **Admin accounts and contact-form messages** are stored encrypted (AES-256-GCM, keyed by `SESSION_SECRET`) on the `admin-data` branch. This repo is public, so they never sit there in plain text.
+- **GitHub is the source of truth.** All content is in `data/content.json` and images are in `public/uploads/`.
+- **Cloudflare Pages builds the site** on every push. `main` is the live site, and every other branch or pull request gets a preview URL.
+- **The admin dashboard runs in the browser.** It signs in with the admin's own GitHub token and edits the repo directly. **Publish** commits to a review branch and opens a pull request; merge it (in the admin or on GitHub) to go live. There is also a "Merge now" option for small fixes.
+- **The contact form** posts to a Cloudflare Pages Function (`functions/api/contact.js`) that stores messages in Cloudflare KV. They appear in the admin **Inbox**.
 
-## One-time setup
+There are no servers or databases to run, and everything fits in GitHub's and Cloudflare's free plans.
 
-1. **Turn on GitHub Pages.** Go to repo **Settings → Pages**, set **Source: GitHub Actions**, and set **Custom domain: `getworkdone.space`**. Then open **Actions**, select "Deploy site to GitHub Pages", and click **Run workflow** once.
-2. **Create a token for the admin.** Go to https://github.com/settings/personal-access-tokens/new and create a fine-grained token. Set **Repository access** to *Only select repositories → getworkdone* and **Permissions → Contents** to *Read and write*. Copy the token.
-3. **Deploy the admin to Render.** Open https://render.com/deploy?repo=https://github.com/nutkhun/getworkdone, sign in with GitHub, paste the token into `GITHUB_TOKEN`, and choose an `ADMIN_PASSWORD`. Everything else is filled in by `render.yaml`.
-4. **Point the domain at GitHub Pages.** In Cloudflare DNS for getworkdone.space:
-   - Delete the records that currently point to the old site.
-   - Add `A @` → `185.199.108.153`, `185.199.109.153`, `185.199.110.153` and `185.199.111.153`.
-   - Add `CNAME www` → `nutkhun.github.io`.
-   - Set them to **DNS only** (grey cloud) until GitHub shows the HTTPS certificate as issued. After that, tick **Enforce HTTPS** in Settings → Pages.
-5. Sign in at `https://<your-render-app>.onrender.com/admin` and click **Publish** once. This fills in the contact-form address so enquiries reach the admin Inbox.
+## One-time Cloudflare setup
 
-Render's free plan sleeps when idle, so the first admin load or contact-form message after a quiet period takes about 30 seconds. The public site is unaffected because GitHub Pages serves it.
+1. Go to **Cloudflare dashboard → Workers & Pages → Create → Pages → Connect to Git**, choose **nutkhun/getworkdone**, and use these build settings:
+   - Production branch: `main`
+   - Build command: `npm run build`
+   - Build output directory: `dist`
+2. **Store contact-form messages:**
+   - Go to **Workers & Pages → KV → Create namespace** and name it `getworkdone-messages`.
+   - In the Pages project, go to **Settings → Bindings → Add → KV namespace**. Set the variable name to `MESSAGES` and pick that namespace. Do this for both Production and Preview.
+   - Redeploy so the binding takes effect.
+3. **Domain:** in the Pages project, go to **Custom domains → Set up a domain** and enter `getworkdone.space`. If the old site still holds the domain, remove it from the old project first. Cloudflare updates the DNS record for you.
+
+## Signing in to the admin
+
+Admins are the people with **write access** to the GitHub repo. Each admin creates their own fine-grained token:
+
+- Go to **github.com → Settings → Developer settings → Fine-grained tokens → Generate new token**. The sign-in page has a button that pre-fills most of this.
+- **Repository access:** Only select repositories → `getworkdone`.
+- **Permissions:** Contents → *Read and write*, and Pull requests → *Read and write*.
+
+Then open `https://getworkdone.space/admin/` and paste the token. It is kept in the browser only: for the session, or on that device if "Keep me signed in" is ticked.
+To add or remove admins, manage collaborators in the repo settings.
 
 ## What the admin can edit
 
 | Area | What you can change |
 |---|---|
-| **Pages & sections** | Create, duplicate, reorder, hide or delete pages. Each page is a stack of sections (hero, cards, steps, interactive tabs, comparison, stats, tags, checklist, text, filterable grid, gallery, call to action, contact form, custom HTML). You can edit every field, with a live preview next to the editor. |
-| **Menu** | Menu links (add, reorder, hide) and the highlighted button. |
-| **Footer** | Tagline, contact details, link columns, copyright. |
+| **Pages & sections** | Create, duplicate, reorder, hide or delete pages. Each page is a stack of sections (hero, cards, steps, interactive tabs, comparison, stats, tags, checklist, text, filterable grid, gallery, call to action, contact form, custom HTML). You can edit every field, with a live preview beside the editor. |
+| **Menu / Footer** | Links, the menu button, contact details, link columns, copyright. |
 | **Brand, theme & SEO** | Site name, logo, favicon, colors, fonts, SEO, announcement bar, custom CSS, analytics/head code. |
-| **Media** | Upload images by drag and drop. |
+| **Media** | Drag-and-drop image uploads. They are committed together with your next Publish. |
+| **Review & merge** | Pull requests opened from the admin: merge or close them. |
 | **Inbox** | Contact-form messages. |
-| **History** | Every published version, with preview and restore. |
-| **Admins** | Add or remove admins and change passwords. |
+| **History** | Every version of the content on `main`, with preview and restore. A restore also goes through a pull request. |
 
-## Run locally
+## Editing without the admin
+
+Everything is plain files, so you can also change the site the usual way. Edit `data/content.json` (content) or
+`lib/render.js` and `public/site.css` (design) on a branch, open a pull request, check the Cloudflare preview, and merge.
+
+## Local development
 
 ```bash
-npm install
-ADMIN_PASSWORD=some-long-password npm start      # http://localhost:3000 and /admin
+npm run dev          # builds dist/ and serves http://localhost:8788 (site + /admin)
+npm run build        # just build dist/
 ```
 
-Without `STORAGE=github`, everything is stored on local disk (`data/`, `public/uploads/`), and
-you commit `data/content.json` yourself. `node scripts/build-static.js` builds the static site into `dist/`.
+The contact form and Inbox use Cloudflare Functions and KV. To run those locally too, use `npx wrangler pages dev dist`.
 
 ## Code map
 
-- `server.js`: public pages, admin API, auth.
-- `lib/render.js`: HTML for each section type. `lib/schemas.js`: the fields the admin shows for each type.
-- `lib/store.js`: storage (local disk or GitHub). `lib/github.js`: GitHub API client. `lib/auth.js`: accounts and sessions.
-- `admin/`: the dashboard UI (plain JS, no build step).
-- `data/content.json`: the live content. `data/seed.json`: the original content, used by "Reset".
-
-## Security notes
-
-Passwords are hashed with scrypt. Sessions are signed HttpOnly SameSite=Strict cookies. Login is rate-limited.
-Admin write requests require a CSRF header. Uploads are limited to images and PDF. The contact form has a honeypot
-and a rate limit. **Keep `SESSION_SECRET` unchanged:** changing it signs everyone out and makes the encrypted accounts and messages unreadable.
+- `data/content.json`: all site content. `data/seed.json`: the original content, used by "Reset to original".
+- `lib/render.js`: HTML for each section type. `lib/schemas.js`: the fields the admin shows for each type. Both run in Node (the build) and in the browser (admin previews).
+- `admin/`: the dashboard (plain JS, no framework or build step).
+- `functions/api/`: Cloudflare Pages Functions (`contact`, `messages`). `lib/cf/shared.mjs`: their shared helpers.
+- `scripts/build.js`: renders every page to `dist/` and copies the admin.

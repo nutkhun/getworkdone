@@ -1,7 +1,4 @@
 node_modules/
 dist/
-data/revisions/
-data/auth.json
-data/secret.key
-data/messages.json
-.env
+.wrangler/
+.dev.vars

@@ -1,6 +1,15 @@
-/* getworkdone admin dashboard — no build step, no framework. */
+/* getworkdone admin dashboard.
+ * Runs entirely in the browser: reads and writes the site's GitHub repository with the admin's own
+ * GitHub token. "Publish" commits to a review branch and opens a pull request; merging it to main
+ * makes Cloudflare Pages rebuild the live site. */
 (() => {
 'use strict';
+
+const CFG = window.GWD_CONFIG;
+const { SECTION_TYPES, emptyFor: schemaEmpty } = window.GWDSchemas;
+const { renderPage } = window.GWDRender;
+const CONTENT_PATH = 'data/content.json';
+const UPLOADS = 'public/uploads';
 
 // ---------------------------------------------------------------- helpers
 const $ = (s, el = document) => el.querySelector(s);
@@ -9,6 +18,13 @@ const uid = (p = 'x') => `${p}-${Math.random().toString(36).slice(2, 8)}`;
 const slugify = (s) => String(s || '').toLowerCase().normalize('NFKD').replace(/[^\w\s-]/g, '').trim().replace(/[\s_]+/g, '-').replace(/-+/g, '-');
 const fmtDate = (d) => (d ? new Date(d).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' }) : '—');
 const fmtSize = (n) => (n > 1048576 ? `${(n / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1024))} KB`);
+const encPath = (p) => p.split('/').map(encodeURIComponent).join('/');
+const b64ToText = (b64) => new TextDecoder().decode(Uint8Array.from(atob(b64.replace(/\s/g, '')), (c) => c.charCodeAt(0)));
+function bytesToB64(bytes) {
+  let s = '';
+  for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+  return btoa(s);
+}
 
 function h(tag, attrs, ...kids) {
   const el = document.createElement(tag);
@@ -18,42 +34,29 @@ function h(tag, attrs, ...kids) {
     else if (k === 'class') el.className = v;
     else if (k === 'value') el.value = v;
     else if (k === 'checked') el.checked = !!v;
-    else if (k === 'html') el.innerHTML = v;
     else el.setAttribute(k, v === true ? '' : v);
   }
   for (const k of kids.flat(Infinity)) if (k != null && k !== false) el.append(k instanceof Node ? k : String(k));
   return el;
 }
 
-async function api(path, { method = 'GET', body } = {}) {
-  const res = await fetch(`/api/admin${path}`, {
-    method,
-    headers: { 'X-Admin': '1', ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}) },
-    body: body !== undefined ? JSON.stringify(body) : undefined,
-  });
-  if (res.status === 401) { S.content && saveLocalDraft(); location.href = '/admin/login'; throw new Error('Signed out'); }
-  const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw Object.assign(new Error(data.error || res.statusText), { status: res.status, data });
-  return data;
-}
-
 function toast(msg, err = false) {
   const t = h('div', { class: `toast${err ? ' err' : ''}` }, msg);
   $('#toasts').append(t);
-  setTimeout(() => t.remove(), err ? 6000 : 2800);
+  setTimeout(() => t.remove(), err ? 7000 : 3200);
 }
 
-function modal(title, body, { footer, small, onClose } = {}) {
+function modal(title, body, { footer, small, wide, onClose } = {}) {
   const close = () => { bg.remove(); document.removeEventListener('keydown', onKey); if (onClose) onClose(); };
   const onKey = (e) => { if (e.key === 'Escape') close(); };
   const bg = h('div', { class: 'modal-bg', onmousedown: (e) => { if (e.target === bg) close(); } },
-    h('div', { class: `modal${small ? ' sm' : ''}`, role: 'dialog', 'aria-modal': 'true', 'aria-label': title },
+    h('div', { class: `modal${small ? ' sm' : ''}${wide ? ' xl' : ''}`, role: 'dialog', 'aria-modal': 'true', 'aria-label': title },
       h('div', { class: 'modal-h' }, h('h2', {}, title), h('button', { class: 'icon-btn', 'aria-label': 'Close', onclick: close }, '✕')),
       h('div', { class: 'modal-b' }, body),
       footer ? h('div', { class: 'modal-f' }, footer(close)) : null));
   document.body.append(bg);
   document.addEventListener('keydown', onKey);
-  setTimeout(() => { const f = bg.querySelector('input,textarea,select'); if (f) f.focus(); }, 30);
+  setTimeout(() => { const f = bg.querySelector('input:not([type=checkbox]),textarea,select'); if (f) f.focus(); }, 30);
   return close;
 }
 
@@ -71,60 +74,298 @@ function confirmBox(title, text, okLabel = 'Delete', danger = true) {
   });
 }
 
-// ---------------------------------------------------------------- state
-const S = { content: null, savedJson: '', schemas: {}, me: '', liveOpen: localStorage.getItem('gwd-live') === '1' };
-const LOCAL_DRAFT = 'gwd-admin-draft';
+// ---------------------------------------------------------------- GitHub API
+const TOKEN_KEY = 'gwd-gh-token';
+const GH = {
+  token: '',
+  repo: (p = '') => `/repos/${CFG.repo}${p}`,
+  async req(method, path, body, { allow404 = false } = {}) {
+    const res = await fetch(`https://api.github.com${path}`, {
+      method,
+      cache: 'no-store',
+      headers: {
+        Authorization: `Bearer ${this.token}`,
+        Accept: 'application/vnd.github+json',
+        'X-GitHub-Api-Version': '2022-11-28',
+        ...(body ? { 'Content-Type': 'application/json' } : {}),
+      },
+      body: body ? JSON.stringify(body) : undefined,
+    });
+    if (allow404 && res.status === 404) return null;
+    if (res.status === 401 && S.ready) { signOut('Your GitHub token expired or was revoked. Sign in again.'); throw new Error('Signed out'); }
+    if (!res.ok) {
+      const d = await res.json().catch(() => ({}));
+      let msg = d.message || res.statusText;
+      if (res.status === 403 || res.status === 404) msg += ' — check that your token has Contents and Pull requests set to "Read and write" for this repository.';
+      throw Object.assign(new Error(`GitHub: ${msg}`), { status: res.status });
+    }
+    return res.status === 204 ? null : res.json();
+  },
+};
 
-function isDirty() { return S.content && JSON.stringify(S.content) !== S.savedJson; }
+// ---------------------------------------------------------------- state
+const S = {
+  ready: false, content: null, savedJson: '', me: null,
+  work: { branch: CFG.branch, pr: null, fileSha: null }, // where edits are published
+  openPRs: [],
+  pending: { uploads: new Map(), deletes: new Set() },   // image changes not yet published
+  liveOpen: localStorage.getItem('gwd-live') !== '0',
+};
+const draftKey = () => `gwd-draft:${S.work.branch}:${S.work.fileSha}`;
+
+function isDirty() {
+  return !!S.content && (JSON.stringify(S.content) !== S.savedJson || S.pending.uploads.size > 0 || S.pending.deletes.size > 0);
+}
+
 let liveTimer;
 function dirty() {
   const d = isDirty();
   $('#saveBtn').disabled = !d;
   $('#discardBtn').hidden = !d;
   const st = $('#status');
-  st.textContent = d ? '● Unpublished changes' : (S.content?.updatedAt ? `Published ${fmtDate(S.content.updatedAt)}` : '');
+  st.replaceChildren();
+  if (d) st.append('● Unpublished edits');
+  else if (S.work.pr) st.append('In review: ', h('a', { href: S.work.pr.html_url, target: '_blank', rel: 'noopener' }, `PR #${S.work.pr.number}`));
+  else st.append('Up to date with the live site');
   st.classList.toggle('dirty', d);
-  if (d) saveLocalDraft(); else localStorage.removeItem(LOCAL_DRAFT);
-  clearTimeout(liveTimer);
-  liveTimer = setTimeout(refreshLive, 700);
-}
-function saveLocalDraft() {
-  try { localStorage.setItem(LOCAL_DRAFT, JSON.stringify({ base: S.content.updatedAt || '', content: S.content })); } catch { /* full */ }
-}
-
-async function publish() {
-  if (!isDirty()) return;
-  const btn = $('#saveBtn');
-  btn.disabled = true; btn.textContent = 'Publishing…';
   try {
-    const out = await api('/content', { method: 'PUT', body: { content: S.content, baseUpdatedAt: JSON.parse(S.savedJson).updatedAt || '' } });
-    S.content.updatedAt = out.updatedAt;
-    S.savedJson = JSON.stringify(S.content);
-    toast(out.message || 'Published.');
-  } catch (e) {
-    if (e.status === 409) {
-      const ok = await confirmBox('Someone else published first',
-        'Another admin published changes after you opened the dashboard. Overwrite their version with yours? (Their version stays in History either way.)', 'Overwrite', false);
-      if (ok) { S.savedJson = JSON.stringify({ ...JSON.parse(S.savedJson), updatedAt: e.data.current.updatedAt }); return await publish(); }
-    } else toast(e.message, true);
-  } finally {
-    btn.textContent = 'Publish changes';
-    dirty();
-  }
+    if (JSON.stringify(S.content) !== S.savedJson) localStorage.setItem(draftKey(), JSON.stringify(S.content));
+    else localStorage.removeItem(draftKey());
+  } catch { /* storage full or blocked */ }
+  clearTimeout(liveTimer);
+  liveTimer = setTimeout(refreshLive, 350);
 }
 
-async function discard() {
-  if (!(await confirmBox('Discard changes?', 'All unpublished edits will be lost.', 'Discard'))) return;
-  S.content = JSON.parse(S.savedJson);
+// Load content from the open review PR (if any) or from main.
+async function loadWorkspace() {
+  const prs = await GH.req('GET', GH.repo(`/pulls?state=open&base=${encodeURIComponent(CFG.branch)}&per_page=50`));
+  S.openPRs = prs.filter((p) => p.head.ref.startsWith('admin/') && p.head.repo && p.head.repo.full_name === CFG.repo)
+    .sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+  const pr = S.openPRs[0] || null;
+  const branch = pr ? pr.head.ref : CFG.branch;
+  const f = await GH.req('GET', GH.repo(`/contents/${CONTENT_PATH}?ref=${encodeURIComponent(branch)}`));
+  S.work = { branch, pr, fileSha: f.sha };
+  S.content = JSON.parse(b64ToText(f.content));
+  S.savedJson = JSON.stringify(S.content);
+  S.pending = { uploads: new Map(), deletes: new Set() };
+  const b = $('#prCount'); b.hidden = !S.openPRs.length; b.textContent = S.openPRs.length;
+}
+
+// ---------------------------------------------------------------- publish
+async function openPublish() {
+  if (!isDirty()) return;
+  const st = { title: S.work.pr ? 'Update website content' : 'Update website content', mergeNow: false };
+  const btnLabel = () => (st.mergeNow ? 'Publish live now' : S.work.pr ? 'Add to review' : 'Send for review');
+  let go;
+  const body = h('div', { class: 'publish' },
+    S.work.pr
+      ? h('p', {}, 'Your edits will be added to the pull request already waiting for review: ', h('a', { href: S.work.pr.html_url, target: '_blank', rel: 'noopener' }, `#${S.work.pr.number} ${S.work.pr.title}`), '.')
+      : h('p', {}, 'This opens a pull request on GitHub. Cloudflare builds a preview of it, and the live site changes when the pull request is merged.'),
+    h('div', { class: 'field' }, h('label', { for: 'pubTitle' }, 'What did you change?'),
+      h('input', { id: 'pubTitle', value: st.title, maxlength: 120, oninput: (e) => { st.title = e.target.value; } })),
+    h('label', { class: 'check', style: 'margin-top:14px' }, h('input', { type: 'checkbox', onchange: (e) => { st.mergeNow = e.target.checked; go.textContent = btnLabel(); } }),
+      'Merge now — skip review and put it on the live site'),
+    pendingSummary());
+  const close = modal('Publish changes', body, {
+    small: true,
+    footer: (c) => [h('button', { class: 'btn', onclick: c }, 'Cancel'), go = h('button', { class: 'btn primary', onclick: async () => {
+      go.disabled = true; go.textContent = 'Publishing…';
+      try { await publish(st.title.trim() || 'Update website content', st.mergeNow); close(); } catch (e) {
+        if (e.message !== 'cancelled') toast(e.message, true);
+        go.disabled = false; go.textContent = btnLabel();
+      }
+    } }, btnLabel())],
+  });
+}
+
+function pendingSummary() {
+  const n = S.pending.uploads.size, d = S.pending.deletes.size;
+  if (!n && !d) return null;
+  return h('p', { class: 'muted small', style: 'margin-top:12px' }, [n ? `${n} new image${n > 1 ? 's' : ''}` : '', d ? `${d} image${d > 1 ? 's' : ''} deleted` : ''].filter(Boolean).join(' · '), ' will be included.');
+}
+
+async function publish(title, mergeNow) {
+  const onMain = S.work.branch === CFG.branch;
+  const ref = await GH.req('GET', GH.repo(`/git/ref/heads/${encPath(S.work.branch)}`), null, { allow404: true });
+  if (!ref) throw new Error('The review branch no longer exists (it was merged or closed on GitHub). Click Discard, then make your edits again.');
+  const headSha = ref.object.sha;
+  const cur = await GH.req('GET', GH.repo(`/contents/${CONTENT_PATH}?ref=${headSha}`));
+  if (cur.sha !== S.work.fileSha) {
+    const ok = await confirmBox('Content changed meanwhile', 'Someone changed the site content on GitHub after you opened the editor. Publishing replaces their version with yours (theirs stays in History).', 'Publish anyway', false);
+    if (!ok) throw new Error('cancelled');
+  }
+  const base = await GH.req('GET', GH.repo(`/git/commits/${headSha}`));
+  S.content.updatedAt = new Date().toISOString();
+  const tree = [];
+  const blob = await GH.req('POST', GH.repo('/git/blobs'), { content: `${JSON.stringify(S.content, null, 2)}\n`, encoding: 'utf-8' });
+  tree.push({ path: CONTENT_PATH, mode: '100644', type: 'blob', sha: blob.sha });
+  for (const [name, up] of S.pending.uploads) {
+    const b = await GH.req('POST', GH.repo('/git/blobs'), { content: up.b64, encoding: 'base64' });
+    tree.push({ path: `${UPLOADS}/${name}`, mode: '100644', type: 'blob', sha: b.sha });
+  }
+  for (const name of S.pending.deletes) tree.push({ path: `${UPLOADS}/${name}`, mode: '100644', type: 'blob', sha: null });
+  const newTree = await GH.req('POST', GH.repo('/git/trees'), { base_tree: base.tree.sha, tree });
+  const commit = await GH.req('POST', GH.repo('/git/commits'), {
+    message: `${title}\n\nEdited by @${S.me.login} in the admin dashboard.`, tree: newTree.sha, parents: [headSha],
+  });
+
+  let pr = S.work.pr;
+  if (onMain) {
+    const stamp = new Date().toISOString().slice(0, 16).replace(/[-:T]/g, '');
+    const branch = `admin/${stamp}-${Math.random().toString(36).slice(2, 6)}`;
+    await GH.req('POST', GH.repo('/git/refs'), { ref: `refs/heads/${branch}`, sha: commit.sha });
+    pr = await GH.req('POST', GH.repo('/pulls'), {
+      title, head: branch, base: CFG.branch,
+      body: `Website changes made by @${S.me.login} in the admin dashboard.\n\nCloudflare Pages adds a preview link to this pull request. Merge it when everything looks right; the live site updates a minute later.`,
+    });
+  } else {
+    await GH.req('PATCH', GH.repo(`/git/refs/heads/${encPath(S.work.branch)}`), { sha: commit.sha });
+  }
+  localStorage.removeItem(draftKey());
+  if (mergeNow) {
+    await mergePR(pr);
+    toast('Merged — the live site updates in about a minute.');
+  } else {
+    toast(onMain ? `Sent for review as pull request #${pr.number}.` : `Added to pull request #${pr.number}.`);
+  }
+  await loadWorkspace();
   dirty(); route();
 }
 
-async function openPreview(slug, content = S.content) {
-  const w = window.open('about:blank', '_blank');
+async function mergePR(pr) {
   try {
-    const { token } = await api('/preview', { method: 'POST', body: { content } });
-    w.location = `/admin/preview/${token}/${slug || ''}`;
-  } catch (e) { w.close(); toast(e.message, true); }
+    await GH.req('PUT', GH.repo(`/pulls/${pr.number}/merge`), { merge_method: 'squash', commit_title: `${pr.title} (#${pr.number})` });
+  } catch (e) {
+    if (e.status === 405 || e.status === 409) throw new Error(`Pull request #${pr.number} can't be merged automatically (it conflicts with newer changes). Open it on GitHub to resolve, or close it.`);
+    throw e;
+  }
+  await GH.req('DELETE', GH.repo(`/git/refs/heads/${encPath(pr.head.ref)}`)).catch(() => {});
+}
+
+async function closePR(pr) {
+  await GH.req('PATCH', GH.repo(`/pulls/${pr.number}`), { state: 'closed' });
+  await GH.req('DELETE', GH.repo(`/git/refs/heads/${encPath(pr.head.ref)}`)).catch(() => {});
+}
+
+async function discard() {
+  if (!(await confirmBox('Discard edits?', 'All edits that have not been published will be lost.', 'Discard'))) return;
+  localStorage.removeItem(draftKey());
+  await loadWorkspace();
+  dirty(); route();
+}
+
+// ---------------------------------------------------------------- images
+// Resolve an image URL for display inside the admin (new uploads aren't on the live site yet).
+function resolveImg(url) {
+  const m = /^\/uploads\/([^?#]+)/.exec(url || '');
+  if (!m) return url;
+  const name = decodeURIComponent(m[1]);
+  if (S.pending.uploads.has(name)) return S.pending.uploads.get(name).dataUrl;
+  return `https://raw.githubusercontent.com/${CFG.repo}/${encodeURIComponent(S.work.branch)}/${UPLOADS}/${encodeURIComponent(name)}`;
+}
+
+const ALLOWED = ['png', 'jpg', 'jpeg', 'gif', 'webp', 'svg', 'avif', 'ico', 'pdf'];
+async function addUploads(files) {
+  const added = [];
+  for (const file of files) {
+    const ext = file.name.split('.').pop().toLowerCase();
+    if (!ALLOWED.includes(ext)) { toast(`${file.name}: use ${ALLOWED.join(', ')}`, true); continue; }
+    if (file.size > 10 * 1024 * 1024) { toast(`${file.name} is larger than 10 MB`, true); continue; }
+    const dataUrl = await new Promise((r) => { const fr = new FileReader(); fr.onload = () => r(fr.result); fr.readAsDataURL(file); });
+    const base = file.name.replace(/\.[^.]+$/, '').toLowerCase().replace(/[^a-z0-9-]+/g, '-').replace(/^-|-$/g, '').slice(0, 60) || 'file';
+    const name = `${base}-${Math.random().toString(16).slice(2, 8)}.${ext}`;
+    S.pending.uploads.set(name, { dataUrl, b64: dataUrl.split(',')[1], size: file.size });
+    added.push(name);
+  }
+  if (added.length) { dirty(); toast(`${added.length} image${added.length > 1 ? 's' : ''} added — included when you publish`); }
+  return added;
+}
+
+async function listMedia() {
+  const items = await GH.req('GET', GH.repo(`/contents/${UPLOADS}?ref=${encodeURIComponent(S.work.branch)}`), null, { allow404: true }) || [];
+  const committed = items.filter((i) => i.type === 'file' && !i.name.startsWith('.') && !S.pending.deletes.has(i.name))
+    .map((i) => ({ name: i.name, url: `/uploads/${i.name}`, size: i.size, pending: false }));
+  const pending = [...S.pending.uploads].map(([name, u]) => ({ name, url: `/uploads/${name}`, size: u.size, pending: true }));
+  return [...pending, ...committed];
+}
+
+function uploader(onDone) {
+  const input = h('input', { type: 'file', accept: 'image/*,.pdf,.ico', multiple: true, hidden: true, onchange: async () => { await addUploads(input.files); input.value = ''; onDone(); } });
+  const drop = h('div', { class: 'drop' }, 'Drag images here or ', h('button', { class: 'btn sm', type: 'button', onclick: () => input.click() }, 'Choose files'), input);
+  drop.addEventListener('dragover', (e) => { e.preventDefault(); drop.classList.add('over'); });
+  drop.addEventListener('dragleave', () => drop.classList.remove('over'));
+  drop.addEventListener('drop', async (e) => { e.preventDefault(); drop.classList.remove('over'); await addUploads(e.dataTransfer.files); onDone(); });
+  return drop;
+}
+
+function mediaPicker(onPick) {
+  const grid = h('div', { class: 'media-grid' }, h('p', { class: 'muted' }, 'Loading…'));
+  const close = modal('Choose an image', [uploader(() => load()), grid]);
+  async function load() {
+    const files = (await listMedia()).filter((f) => !/\.pdf$/i.test(f.name));
+    const pick = (f) => { onPick(f.url); close(); };
+    grid.replaceChildren(...(files.length ? files.map((f) => h('div', { class: 'media pick', tabindex: 0, onclick: () => pick(f), onkeydown: (e) => { if (e.key === 'Enter') pick(f); } },
+      h('div', { class: 'pic' }, h('img', { src: resolveImg(f.url), alt: '', loading: 'lazy' })),
+      h('div', { class: 'meta' }, h('span', {}, f.name), f.pending ? h('span', { class: 'tag warn' }, 'new') : null)))
+      : [h('p', { class: 'muted' }, 'No images yet — add one above.')]));
+  }
+  load().catch((e) => grid.replaceChildren(h('p', { class: 'err' }, e.message)));
+}
+
+// ---------------------------------------------------------------- preview
+function previewHtml(content, slug, scrollY = 0) {
+  const page = content.pages.find((p) => p.slug === slug) || content.pages[0];
+  if (!page) return '<p>No pages</p>';
+  const helper = `<script>(function(){
+var y=${Number(scrollY) || 0};addEventListener('load',function(){scrollTo(0,y)});setTimeout(function(){scrollTo(0,y)},60);
+var t;addEventListener('scroll',function(){clearTimeout(t);t=setTimeout(function(){parent.postMessage({gwd:'scroll',y:scrollY},'*')},80)});
+document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a');if(!a)return;e.preventDefault();
+var href=a.getAttribute('href')||'';if(href.charAt(0)==='/'&&href.indexOf('//')!==0)parent.postMessage({gwd:'nav',path:href},'*');},true);
+document.addEventListener('submit',function(e){e.preventDefault();},true);})();</script>`;
+  let html = renderPage(content, page, { path: `/${page.slug}`, preview: true, extraHead: `<base href="${location.origin}/">`, extraBody: helper });
+  html = html.replace(/(["'(])\/uploads\/([^"')\s]+)/g, (m, q, name) => q + resolveImg(`/uploads/${name}`));
+  return html;
+}
+
+function slugFromPath(path) {
+  const p = String(path).split(/[?#]/)[0].replace(/^\/+|\/+$/g, '');
+  return p;
+}
+
+// Sandboxed iframe (scripts run, but can't reach the admin's token).
+function previewFrame(getContent, initialSlug) {
+  const frame = h('iframe', { title: 'Preview', sandbox: 'allow-scripts' });
+  frame.dataset.slug = initialSlug;
+  frame._scroll = 0;
+  frame._render = () => { frame.srcdoc = previewHtml(getContent(), frame.dataset.slug, frame._scroll); };
+  frame._onMsg = (e) => {
+    if (e.source !== frame.contentWindow || !e.data || !e.data.gwd) return;
+    if (e.data.gwd === 'scroll') frame._scroll = e.data.y;
+    if (e.data.gwd === 'nav') {
+      const slug = slugFromPath(e.data.path);
+      if (getContent().pages.some((p) => p.slug === slug)) { frame.dataset.slug = slug; frame._scroll = 0; frame._render(); frame.dispatchEvent(new CustomEvent('navigate', { detail: slug })); }
+    }
+  };
+  window.addEventListener('message', frame._onMsg);
+  frame._render();
+  return frame;
+}
+
+function openPreview(slug = '', content = S.content, title = 'Preview') {
+  const sel = h('select', { onchange: () => { frame.dataset.slug = sel.value; frame._scroll = 0; frame._render(); } },
+    content.pages.map((p) => h('option', { value: p.slug }, `${p.title}  (/${p.slug})`)));
+  sel.value = slug;
+  const frame = previewFrame(() => content, slug);
+  frame.addEventListener('navigate', (e) => { sel.value = e.detail; });
+  const wrap = h('div', { class: 'preview-wrap' }, frame);
+  const devices = h('div', { class: 'seg', style: 'margin:0' }, [['Desktop', ''], ['Tablet', 'tablet'], ['Phone', 'phone']].map(([l, c], i) =>
+    h('button', { class: i ? '' : 'on', onclick: (e) => { devices.querySelectorAll('button').forEach((b) => b.classList.toggle('on', b === e.target)); wrap.className = `preview-wrap ${c}`; } }, l)));
+  modal(title, [h('div', { class: 'preview-bar2' }, sel, devices), wrap], { wide: true, onClose: () => window.removeEventListener('message', frame._onMsg) });
+}
+
+function refreshLive() {
+  const frame = $('#liveFrame');
+  if (frame) frame._render();
 }
 
 // ---------------------------------------------------------------- field editors
@@ -173,9 +414,9 @@ function field(f, obj) {
       break;
     }
     case 'image': {
-      const thumb = h('img', { class: 'thumb', alt: '', src: val || null });
-      const inp = h('input', { id, value: val ?? '', placeholder: 'Choose or paste an image URL', oninput: (e) => { set(e.target.value); thumb.src = e.target.value; } });
-      const apply = (url) => { inp.value = url; thumb.src = url; set(url); };
+      const thumb = h('img', { class: 'thumb', alt: '', src: val ? resolveImg(val) : null });
+      const inp = h('input', { id, value: val ?? '', placeholder: 'Choose or paste an image URL', oninput: (e) => { set(e.target.value); thumb.src = resolveImg(e.target.value); } });
+      const apply = (url) => { inp.value = url; thumb.src = url ? resolveImg(url) : ''; set(url); };
       wrap.append(label, h('div', { class: 'img-row' }, thumb, inp,
         h('button', { class: 'btn sm', type: 'button', onclick: () => mediaPicker(apply) }, 'Choose…'),
         h('button', { class: 'icon-btn', type: 'button', title: 'Clear', 'aria-label': 'Clear image', onclick: () => apply('') }, '✕')));
@@ -196,12 +437,6 @@ function field(f, obj) {
   }
   if (f.help) wrap.append(h('div', { class: 'muted small' }, f.help));
   return wrap;
-}
-
-function emptyFor(defs) {
-  const o = {};
-  for (const f of defs) o[f.key] = f.kind === 'list' || f.kind === 'strings' ? [] : f.kind === 'group' ? emptyFor(f.fields) : f.kind === 'bool' ? false : f.kind === 'select' ? f.options[0] : '';
-  return o;
 }
 
 function moveIn(arr, i, d) { const j = i + d; if (j < 0 || j >= arr.length) return false; [arr[i], arr[j]] = [arr[j], arr[i]]; return true; }
@@ -231,6 +466,8 @@ function listEditor(obj, f) {
   const open = new Set();
   const box = h('div', { class: 'list' });
   const title = (it, i) => (f.itemLabel && it[f.itemLabel]) || `${f.label.replace(/s$/, '')} ${i + 1}`;
+  function swapOpen(a, b) { const A = open.has(a), B = open.has(b); open.delete(a); open.delete(b); if (A) open.add(b); if (B) open.add(a); }
+  function shiftOpen(from, d) { const n = [...open].map((k) => (k >= from ? k + d : k)); open.clear(); n.forEach((k) => open.add(k)); }
   const draw = () => {
     box.replaceChildren(
       ...arr.map((it, i) => {
@@ -246,46 +483,13 @@ function listEditor(obj, f) {
         d.addEventListener('toggle', () => (d.open ? open.add(i) : open.delete(i)));
         return d;
       }),
-      h('div', { class: 'add-row' }, h('button', { class: 'btn sm', type: 'button', onclick: () => { arr.push(emptyFor(f.fields)); open.add(arr.length - 1); dirty(); draw(); } }, `+ Add ${f.label.replace(/s$/, '').toLowerCase()}`)));
+      h('div', { class: 'add-row' }, h('button', { class: 'btn sm', type: 'button', onclick: () => { arr.push(schemaEmpty(f.fields)); open.add(arr.length - 1); dirty(); draw(); } }, `+ Add ${f.label.replace(/s$/, '').toLowerCase()}`)));
   };
-  function swapOpen(a, b) { const A = open.has(a), B = open.has(b); open.delete(a); open.delete(b); if (A) open.add(b); if (B) open.add(a); }
-  function shiftOpen(from, d) { const n = [...open].map((k) => (k >= from ? k + d : k)); open.clear(); n.forEach((k) => open.add(k)); }
   draw();
   return box;
 }
 
-// ---------------------------------------------------------------- media
-async function mediaPicker(onPick) {
-  const grid = h('div', { class: 'media-grid' }, h('p', { class: 'muted' }, 'Loading…'));
-  const close = modal('Choose an image', [uploader(() => load()), grid]);
-  async function load() {
-    const files = (await api('/uploads')).filter((f) => !/\.pdf$/i.test(f.name));
-    grid.replaceChildren(...(files.length ? files.map((f) => h('div', { class: 'media pick', tabindex: 0, onclick: () => { onPick(f.url); close(); }, onkeydown: (e) => { if (e.key === 'Enter') { onPick(f.url); close(); } } },
-      h('div', { class: 'pic' }, h('img', { src: f.url, alt: '', loading: 'lazy' })), h('div', { class: 'meta' }, h('span', {}, f.name))))
-      : [h('p', { class: 'muted' }, 'No images yet — upload one above.')]));
-  }
-  load();
-}
-
-function uploader(onDone) {
-  const input = h('input', { type: 'file', accept: 'image/*,.pdf,.ico', multiple: true, hidden: true, onchange: () => send(input.files) });
-  const drop = h('div', { class: 'drop' }, 'Drag images here or ', h('button', { class: 'btn sm', type: 'button', onclick: () => input.click() }, 'Upload files'), input);
-  drop.addEventListener('dragover', (e) => { e.preventDefault(); drop.classList.add('over'); });
-  drop.addEventListener('dragleave', () => drop.classList.remove('over'));
-  drop.addEventListener('drop', (e) => { e.preventDefault(); drop.classList.remove('over'); send(e.dataTransfer.files); });
-  async function send(files) {
-    for (const file of files) {
-      if (file.size > 10 * 1024 * 1024) { toast(`${file.name} is larger than 10 MB`, true); continue; }
-      const data = await new Promise((r) => { const fr = new FileReader(); fr.onload = () => r(fr.result); fr.readAsDataURL(file); });
-      try { await api('/uploads', { method: 'POST', body: { filename: file.name, data } }); toast(`Uploaded ${file.name}`); } catch (e) { toast(e.message, true); }
-    }
-    input.value = '';
-    onDone();
-  }
-  return drop;
-}
-
-// ---------------------------------------------------------------- static schemas (non-section parts)
+// ---------------------------------------------------------------- non-section schemas
 const PAGE_FIELDS = [
   { key: 'title', label: 'Page name (used in admin and browser tab)', kind: 'text' },
   { key: 'slug', label: 'Address', kind: 'slug' },
@@ -320,8 +524,6 @@ const SETTINGS_TABS = {
     { key: 'favicon', label: 'Favicon (browser tab icon)', kind: 'image' },
     { key: 'defaultSeoTitle', label: 'Home page / default SEO title', kind: 'text', wide: true },
     { key: 'defaultSeoDescription', label: 'Default SEO description', kind: 'textarea', rows: 2 },
-    { key: 'contactEndpoint', label: 'Contact form endpoint', kind: 'url', wide: true,
-      help: 'Where the contact form sends messages. Filled in automatically when the admin runs on Render; leave blank otherwise.' },
   ],
   'Colors & fonts': [
     { key: 'theme', label: 'Theme', kind: 'group', fields: [
@@ -360,37 +562,46 @@ function head(title, sub, ...actions) {
   return h('div', { class: 'page-head' }, h('div', {}, h('h1', {}, title), sub ? h('p', { class: 'muted' }, sub) : null), h('div', { class: 'top-actions' }, actions));
 }
 const pageUrl = (p) => `/${p.slug}`;
+const quick = (t, d, href) => h('a', { class: 'stat', href, style: 'text-decoration:none;color:inherit' }, h('b', { style: 'font-size:15px;margin:0 0 4px' }, t), h('span', { class: 'muted' }, d));
+
+function reviewBanner() {
+  if (!S.work.pr) return null;
+  const pr = S.work.pr;
+  return h('div', { class: 'banner' },
+    h('div', { class: 'grow' }, h('b', {}, `Changes waiting for review — pull request #${pr.number}`),
+      h('div', { class: 'muted small' }, 'You are editing that version. The live site changes when it is merged.')),
+    h('a', { class: 'btn sm', href: pr.html_url, target: '_blank', rel: 'noopener' }, 'Open on GitHub ↗'),
+    h('a', { class: 'btn sm primary', href: '#/review' }, 'Review & merge'));
+}
 
 function vOverview() {
   setCrumbs('Overview');
   const c = S.content;
   const sections = c.pages.reduce((n, p) => n + p.sections.length, 0);
-  const box = h('div', {},
-    head(`Welcome back${S.me ? `, ${S.me}` : ''}`, 'Everything visitors see on the website is editable from here. Edit, preview, then click Publish changes.'),
+  return h('div', {},
+    head(`Hi ${S.me.name || S.me.login}`, 'Edit anything below, preview it, then Publish. Publishing opens a pull request on GitHub; the live site changes when it is merged.'),
+    reviewBanner(),
     h('div', { class: 'cards' },
       h('div', { class: 'stat' }, h('span', { class: 'muted' }, 'Pages'), h('b', {}, c.pages.length)),
       h('div', { class: 'stat' }, h('span', { class: 'muted' }, 'Sections'), h('b', {}, sections)),
-      h('div', { class: 'stat' }, h('span', { class: 'muted' }, 'Unread messages'), h('b', { id: 'ov-unread' }, '…')),
-      h('div', { class: 'stat' }, h('span', { class: 'muted' }, 'Last published'), h('b', { style: 'font-size:15px;margin-top:10px' }, fmtDate(c.updatedAt)))),
+      h('div', { class: 'stat' }, h('span', { class: 'muted' }, 'Waiting for review'), h('b', {}, S.openPRs.length)),
+      h('div', { class: 'stat' }, h('span', { class: 'muted' }, 'Content last changed'), h('b', { style: 'font-size:15px;margin-top:10px' }, fmtDate(c.updatedAt)))),
     h('div', { class: 'panel' }, h('div', { class: 'panel-h' }, h('h2', {}, 'Edit a page'), h('a', { class: 'btn sm', href: '#/pages' }, 'All pages')),
-      h('div', { class: 'rows' }, c.pages.map((p) => h('div', { class: 'row clickable', onclick: () => { location.hash = `#/pages/${p.id}`; } },
+      h('div', { class: 'rows' }, c.pages.map((p) => h('div', { class: 'row clickable', onclick: () => { location.hash = `#/pages/${encodeURIComponent(p.id)}`; } },
         h('div', { class: 'grow' }, h('div', { class: 'title' }, p.title), h('div', { class: 'sub' }, `${pageUrl(p)} · ${p.sections.length} sections`)),
         p.published ? h('span', { class: 'tag ok' }, 'Live') : h('span', { class: 'tag warn' }, 'Hidden'), h('span', { class: 'muted' }, '›'))))),
     h('div', { class: 'cards' },
-      quick('Menu', 'Change navigation links and the menu button.', '#/nav'),
+      quick('Menu', 'Navigation links and the menu button.', '#/nav'),
       quick('Footer', 'Contact details, link columns, copyright.', '#/footer'),
       quick('Brand & theme', 'Logo, colors, fonts, SEO, announcement bar.', '#/settings'),
       quick('Media', 'Upload and manage images.', '#/media')));
-  api('/messages').then((m) => { const n = m.filter((x) => !x.read).length; const el = $('#ov-unread'); if (el) el.textContent = n; }).catch(() => {});
-  return box;
 }
-const quick = (t, d, href) => h('a', { class: 'stat', href, style: 'text-decoration:none;color:inherit' }, h('b', { style: 'font-size:15px;margin:0 0 4px' }, t), h('span', { class: 'muted' }, d));
 
 function vPages() {
   setCrumbs('Pages & sections');
   const list = h('div', { class: 'rows' });
   const draw = () => list.replaceChildren(...S.content.pages.map((p, i) => h('div', { class: 'row' },
-    h('div', { class: 'grow clickable', style: 'cursor:pointer', onclick: () => { location.hash = `#/pages/${p.id}`; } },
+    h('div', { class: 'grow', style: 'cursor:pointer', onclick: () => { location.hash = `#/pages/${encodeURIComponent(p.id)}`; } },
       h('div', { class: 'title' }, p.title), h('div', { class: 'sub' }, `${pageUrl(p)} · ${p.sections.length} sections`)),
     h('label', { class: 'check small', title: 'Visible on the live site' }, h('input', { type: 'checkbox', checked: p.published, onchange: (e) => { p.published = e.target.checked; dirty(); } }), 'Live'),
     h('button', { class: 'icon-btn', title: 'Move up', disabled: i === 0, onclick: () => { moveIn(S.content.pages, i, -1); dirty(); draw(); } }, '↑'),
@@ -398,10 +609,10 @@ function vPages() {
     h('button', { class: 'icon-btn', title: 'Preview', onclick: () => openPreview(p.slug) }, '👁'),
     h('button', { class: 'icon-btn', title: 'Duplicate', onclick: () => duplicatePage(p) }, '⧉'),
     h('button', { class: 'icon-btn danger', title: 'Delete', onclick: () => deletePage(p, draw) }, '✕'),
-    h('a', { class: 'btn sm', href: `#/pages/${p.id}` }, 'Edit'))));
+    h('a', { class: 'btn sm', href: `#/pages/${encodeURIComponent(p.id)}` }, 'Edit'))));
   draw();
   return h('div', {}, head('Pages', 'Each page is a stack of sections. Open a page to edit its text, images, buttons and layout.',
-    h('button', { class: 'btn primary', onclick: newPage }, '+ New page')), h('div', { class: 'panel' }, list));
+    h('button', { class: 'btn primary', onclick: newPage }, '+ New page')), reviewBanner(), h('div', { class: 'panel' }, list));
 }
 
 function uniqueSlug(base) {
@@ -421,10 +632,10 @@ function newPage() {
       if (!st.title.trim()) return toast('Give the page a name', true);
       const slug = uniqueSlug(st.slug || slugify(st.title));
       const page = { id: uid('page'), slug, title: st.title.trim(), seoTitle: '', seoDescription: '', published: true,
-        sections: [{ id: 'hero', type: 'hero', hidden: false, data: { ...clone(S.schemas.hero.empty), heading: st.title.trim() } }] };
+        sections: [{ id: 'hero', type: 'hero', hidden: false, data: { ...schemaEmpty(SECTION_TYPES.hero.fields), heading: st.title.trim() } }] };
       S.content.pages.push(page);
       if (st.addToMenu) S.content.nav.items.push({ label: page.title, href: `/${slug}` });
-      dirty(); close(); location.hash = `#/pages/${page.id}`;
+      dirty(); close(); location.hash = `#/pages/${encodeURIComponent(page.id)}`;
     } }, 'Create page')],
   });
 }
@@ -432,10 +643,10 @@ function duplicatePage(p) {
   const c = clone(p);
   c.id = uid('page'); c.title = `${p.title} (copy)`; c.slug = uniqueSlug(`${p.slug || 'home'}-copy`); c.published = false;
   S.content.pages.splice(S.content.pages.indexOf(p) + 1, 0, c);
-  dirty(); toast('Page duplicated (hidden until you publish it)'); route();
+  dirty(); toast('Page duplicated (hidden until you tick Live)'); route();
 }
 async function deletePage(p, after) {
-  const warn = p.slug === '' ? ' This is the home page — the site will show "not found" at / until another page uses an empty address.' : '';
+  const warn = p.slug === '' ? ' This is the home page — the site will show "not found" at / until another page has an empty address.' : '';
   if (!(await confirmBox(`Delete "${p.title}"?`, `The page and all its sections will be removed when you publish.${warn}`))) return;
   S.content.pages.splice(S.content.pages.indexOf(p), 1);
   const linked = S.content.nav.items.filter((n) => n.href === `/${p.slug}`);
@@ -458,25 +669,24 @@ function vPage(id) {
   const openSecs = new Set(JSON.parse(sessionStorage.getItem(`gwd-open-${id}`) || '[]'));
   const remember = () => sessionStorage.setItem(`gwd-open-${id}`, JSON.stringify([...openSecs]));
 
-  const settingsPanel = h('details', { class: 'panel', open: !p.sections.length },
+  const settingsPanel = h('details', { class: 'panel' },
     h('summary', { class: 'panel-h', style: 'cursor:pointer;list-style:none' }, h('h2', {}, 'Page settings & SEO'), h('span', { class: 'muted small' }, `${pageUrl(p)} · ${p.published ? 'Live' : 'Hidden'}`)),
     h('div', { class: 'panel-b' }, h('div', { class: 'fields' }, PAGE_FIELDS.map((f) => (f.kind === 'slug' ? slugField(p) : field(f, p))))));
 
   const secBox = h('div', {});
+  const insertBtn = (i) => (i === 0 ? null : h('div', { class: 'insert' }, h('button', { class: 'btn sm', onclick: () => addSection(i), title: 'Insert a section here' }, '+ Insert section here')));
   const draw = () => {
     secBox.replaceChildren(
       ...p.sections.flatMap((s, i) => [insertBtn(i), sectionCard(s, i)]).filter(Boolean),
       h('div', { style: 'display:flex;justify-content:center;margin-top:12px' }, h('button', { class: 'btn', onclick: () => addSection(p.sections.length) }, '+ Add section')));
   };
-  const insertBtn = (i) => (i === 0 ? null : h('div', { class: 'insert' }, h('button', { class: 'btn sm', onclick: () => addSection(i), title: 'Insert a section here' }, '+ Insert section here')));
 
   function sectionCard(s, i) {
-    const schema = S.schemas[s.type];
+    const schema = SECTION_TYPES[s.type];
     const isOpen = openSecs.has(s.id);
     const titleEl = h('span', { class: 'sec-title' }, sectionTitle(s));
     const body = h('div', { class: 'sec-b', hidden: !isOpen, oninput: () => { titleEl.textContent = sectionTitle(s); } });
     const stop = (fn) => (e) => { e.stopPropagation(); fn(); };
-    if (isOpen) fillBody();
     function fillBody() {
       if (body.childElementCount) return;
       body.append(
@@ -484,6 +694,7 @@ function vPage(id) {
         h('div', { class: 'fields', style: 'margin-top:16px;padding-top:14px;border-top:1px dashed var(--border)' },
           field({ key: 'id', label: 'Anchor id (for links like /#id)', kind: 'text' }, s)));
     }
+    if (isOpen) fillBody();
     return h('div', { class: `section-card${s.hidden ? ' is-hidden' : ''}` },
       h('div', { class: 'sec-h', onclick: () => {
         const o = body.hidden; body.hidden = !o;
@@ -503,28 +714,32 @@ function vPage(id) {
   }
 
   function addSection(at) {
-    const grid = h('div', { class: 'type-grid' }, Object.entries(S.schemas).map(([type, sc]) => h('button', { class: 'type-card', onclick: () => {
-      const s = { id: uid(type), type, hidden: false, data: clone(sc.empty) };
+    let close;
+    const grid = h('div', { class: 'type-grid' }, Object.entries(SECTION_TYPES).map(([type, sc]) => h('button', { class: 'type-card', onclick: () => {
+      const s = { id: uid(type), type, hidden: false, data: schemaEmpty(sc.fields) };
       p.sections.splice(at, 0, s); openSecs.add(s.id); remember(); dirty(); close(); draw();
       setTimeout(() => secBox.querySelectorAll('.section-card')[at]?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 50);
     } }, h('b', {}, sc.label), h('span', {}, sc.description))));
-    const close = modal('Add a section', grid);
+    close = modal('Add a section', grid);
   }
 
   draw();
   const editor = h('div', {},
     head(p.title, null,
       h('button', { class: 'btn', onclick: () => { S.liveOpen = !S.liveOpen; localStorage.setItem('gwd-live', S.liveOpen ? '1' : '0'); route(); } }, S.liveOpen ? 'Hide live preview' : 'Show live preview'),
-      h('button', { class: 'btn', onclick: () => openPreview(p.slug) }, 'Preview in new tab'),
+      h('button', { class: 'btn', onclick: () => openPreview(p.slug) }, 'Full preview'),
       p.published ? h('a', { class: 'btn', href: pageUrl(p), target: '_blank', rel: 'noopener' }, 'Live page ↗') : null),
-    settingsPanel, secBox);
+    reviewBanner(), settingsPanel, secBox);
 
   if (!S.liveOpen) return h('div', { class: 'split' }, editor);
-  const frame = h('iframe', { title: 'Live preview', id: 'liveFrame' });
-  frame.dataset.slug = p.slug;
+  const frame = previewFrame(() => S.content, p.slug);
+  frame.id = 'liveFrame';
+  frame.addEventListener('navigate', (e) => {
+    const target = S.content.pages.find((x) => x.slug === e.detail);
+    if (target && target.id !== p.id) location.hash = `#/pages/${encodeURIComponent(target.id)}`;
+  });
   const pane = h('div', { class: 'live-pane' }, h('div', { class: 'bar' }, h('span', {}, 'Live preview — updates as you type'), h('span', { style: 'flex:1' }),
-    h('button', { class: 'btn sm', onclick: refreshLive }, 'Refresh')), frame);
-  setTimeout(refreshLive, 0);
+    h('button', { class: 'btn sm', onclick: () => openPreview(p.slug) }, 'Full screen')), frame);
   return h('div', { class: 'split live' }, editor, pane);
 }
 
@@ -540,27 +755,12 @@ function slugField(p) {
   return h('div', { class: 'field' }, h('label', {}, 'Address (blank = home page)'), h('div', { class: 'prefix' }, h('span', {}, '/'), inp));
 }
 
-let liveBusy = false; let livePending = false;
-async function refreshLive() {
-  const frame = $('#liveFrame');
-  if (!frame) return;
-  if (liveBusy) { livePending = true; return; }
-  liveBusy = true; livePending = false;
-  try {
-    const { token } = await api('/preview', { method: 'POST', body: { content: S.content } });
-    let y = 0;
-    try { y = frame.contentWindow.scrollY; } catch { /* cross-origin */ }
-    frame.onload = () => { try { frame.contentWindow.scrollTo(0, y); } catch { /* ignore */ } };
-    frame.src = `/admin/preview/${token}/${frame.dataset.slug}`;
-  } catch (e) { /* invalid draft (e.g. duplicate address) — keep the last preview */ } finally { liveBusy = false; if (livePending) refreshLive(); }
-}
-
 function vNav() {
   setCrumbs('Menu');
   const nav = S.content.nav;
   nav.cta = nav.cta || { label: '', href: '' };
   return h('div', {},
-    head('Menu', 'The navigation bar at the top of every page.'),
+    head('Menu', 'The navigation bar at the top of every page.'), reviewBanner(),
     h('div', { class: 'panel' }, h('div', { class: 'panel-h' }, h('h2', {}, 'Menu links')),
       h('div', { class: 'panel-b' }, listEditor(nav, { key: 'items', label: 'Links', itemLabel: 'label', fields: NAV_ITEM }))),
     h('div', { class: 'panel' }, h('div', { class: 'panel-h' }, h('h2', {}, 'Highlighted button (right side)'), h('span', { class: 'muted small' }, 'Leave the label blank to hide it')),
@@ -569,7 +769,7 @@ function vNav() {
 
 function vFooter() {
   setCrumbs('Footer');
-  return h('div', {}, head('Footer', 'Shown at the bottom of every page.'),
+  return h('div', {}, head('Footer', 'Shown at the bottom of every page.'), reviewBanner(),
     h('div', { class: 'panel' }, h('div', { class: 'panel-b' }, fields(FOOTER_FIELDS, S.content.footer))));
 }
 
@@ -577,34 +777,82 @@ function vSettings(tab) {
   setCrumbs('Brand, theme & SEO');
   const names = Object.keys(SETTINGS_TABS);
   const cur = names.includes(tab) ? tab : names[0];
-  return h('div', {}, head('Brand, theme & SEO', 'Site-wide settings that apply to every page.', h('button', { class: 'btn', onclick: () => openPreview('') }, 'Preview home')),
+  return h('div', {}, head('Brand, theme & SEO', 'Site-wide settings that apply to every page.', h('button', { class: 'btn', onclick: () => openPreview('') }, 'Preview')),
+    reviewBanner(),
     h('div', { class: 'seg' }, names.map((n) => h('button', { class: n === cur ? 'on' : '', onclick: () => { location.hash = `#/settings/${encodeURIComponent(n)}`; } }, n))),
     h('div', { class: 'panel' }, h('div', { class: 'panel-b' }, fields(SETTINGS_TABS[cur], S.content.settings))));
 }
 
 function vMedia() {
   setCrumbs('Media');
-  const grid = h('div', { class: 'media-grid' });
+  const grid = h('div', { class: 'media-grid' }, h('p', { class: 'muted' }, 'Loading…'));
   async function load() {
-    const files = await api('/uploads');
+    const files = await listMedia();
     grid.replaceChildren(...(files.length ? files.map((f) => h('div', { class: 'media' },
-      h('a', { class: 'pic', href: f.url, target: '_blank', rel: 'noopener' }, /\.pdf$/i.test(f.name) ? h('b', {}, 'PDF') : h('img', { src: f.url, alt: '', loading: 'lazy' })),
-      h('div', { class: 'meta' }, h('span', { title: f.name }, f.name), h('span', { class: 'muted', style: 'flex:none' }, fmtSize(f.size)),
+      h('a', { class: 'pic', href: resolveImg(f.url), target: '_blank', rel: 'noopener' }, /\.pdf$/i.test(f.name) ? h('b', {}, 'PDF') : h('img', { src: resolveImg(f.url), alt: '', loading: 'lazy' })),
+      h('div', { class: 'meta' }, h('span', { title: f.name }, f.name), f.pending ? h('span', { class: 'tag warn' }, 'new') : h('span', { class: 'muted', style: 'flex:none' }, fmtSize(f.size)),
         h('button', { class: 'icon-btn', title: 'Copy link', onclick: () => { navigator.clipboard.writeText(f.url); toast('Link copied'); } }, '⧉'),
         h('button', { class: 'icon-btn danger', title: 'Delete', onclick: async () => {
           const used = JSON.stringify(S.content).includes(f.url);
-          if (!(await confirmBox('Delete file?', used ? 'This file is used on the site. Deleting it will leave a broken image.' : `${f.name} will be deleted permanently.`))) return;
-          try { await api(`/uploads/${encodeURIComponent(f.name)}`, { method: 'DELETE' }); load(); } catch (e) { toast(e.message, true); }
+          if (!(await confirmBox('Delete image?', used ? 'This image is used on the site. Deleting it will leave a broken image.' : `${f.name} will be deleted when you publish.`))) return;
+          if (f.pending) S.pending.uploads.delete(f.name); else S.pending.deletes.add(f.name);
+          dirty(); load();
         } }, '✕'))))
-      : [h('div', { class: 'empty' }, 'No files yet.')]));
+      : [h('div', { class: 'empty' }, 'No images yet.')]));
   }
-  load();
-  return h('div', {}, head('Media', 'Images and files you can use anywhere on the site. Max 10 MB each.'), uploader(load), grid);
+  load().catch((e) => grid.replaceChildren(h('p', { class: 'err' }, e.message)));
+  return h('div', {}, head('Media', 'Images you can use anywhere on the site (max 10 MB each). New images go live with your next publish.'), reviewBanner(), uploader(load), grid);
+}
+
+async function vReview() {
+  setCrumbs('Review & merge');
+  await loadPRsOnly();
+  const rows = S.openPRs.map((pr) => h('div', { class: 'row' },
+    h('div', { class: 'grow' }, h('div', { class: 'title' }, `#${pr.number} ${pr.title}`),
+      h('div', { class: 'sub' }, `Opened ${fmtDate(pr.created_at)} by @${pr.user.login} · branch ${pr.head.ref}`)),
+    h('a', { class: 'btn sm', href: pr.html_url, target: '_blank', rel: 'noopener' }, 'Open on GitHub ↗'),
+    h('button', { class: 'btn sm danger', onclick: async () => {
+      if (!(await confirmBox(`Close #${pr.number} without merging?`, 'These changes will not go live. They stay visible on GitHub as a closed pull request.', 'Close it'))) return;
+      try { await closePR(pr); toast(`Closed #${pr.number}`); await reload(); } catch (e) { toast(e.message, true); }
+    } }, 'Close'),
+    h('button', { class: 'btn sm primary', onclick: async () => {
+      if (isDirty()) return toast('Publish or discard your current edits first.', true);
+      if (!(await confirmBox(`Merge #${pr.number}?`, 'The changes go live on the website about a minute after merging.', 'Merge', false))) return;
+      try { await mergePR(pr); toast('Merged — the live site updates in about a minute.'); await reload(); } catch (e) { toast(e.message, true); }
+    } }, 'Merge')));
+  return h('div', {},
+    head('Review & merge', 'Published edits wait here as pull requests. Check the Cloudflare preview link on the pull request, then merge to go live.'),
+    h('div', { class: 'panel' }, rows.length ? h('div', { class: 'rows' }, rows) : h('div', { class: 'empty' }, 'Nothing waiting for review. The live site matches the latest content.')),
+    h('p', { class: 'muted small' }, 'Code changes made in other branches (for example by a developer or a Claude session) are reviewed on GitHub as usual: ',
+      h('a', { href: `https://github.com/${CFG.repo}/pulls`, target: '_blank', rel: 'noopener' }, 'all pull requests ↗')));
+}
+
+async function loadPRsOnly() {
+  const prs = await GH.req('GET', GH.repo(`/pulls?state=open&base=${encodeURIComponent(CFG.branch)}&per_page=50`));
+  S.openPRs = prs.filter((p) => p.head.ref.startsWith('admin/') && p.head.repo && p.head.repo.full_name === CFG.repo)
+    .sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+  const b = $('#prCount'); b.hidden = !S.openPRs.length; b.textContent = S.openPRs.length;
+}
+
+async function reload() {
+  await loadWorkspace();
+  dirty(); route();
+}
+
+async function inboxApi(path = '', opts = {}) {
+  const res = await fetch(`/api/messages${path}`, { ...opts, headers: { Authorization: `Bearer ${GH.token}`, ...(opts.body ? { 'Content-Type': 'application/json' } : {}) } });
+  const data = await res.json().catch(() => null);
+  if (!data) throw new Error('The Inbox only works on the deployed site (Cloudflare Pages).');
+  if (!res.ok) throw new Error(data.error || res.statusText);
+  return data;
 }
 
 async function vInbox() {
   setCrumbs('Inbox');
-  const msgs = await api('/messages');
+  let msgs;
+  try { msgs = await inboxApi(); } catch (e) {
+    return h('div', {}, head('Inbox', 'Messages sent through the contact form.'), h('div', { class: 'panel' }, h('div', { class: 'empty' }, e.message)));
+  }
   const box = h('div', { class: 'panel' });
   const draw = () => box.replaceChildren(msgs.length ? h('div', { class: 'rows' }, msgs.map((m) => {
     const body = h('div', { hidden: true },
@@ -612,15 +860,15 @@ async function vInbox() {
       h('div', { class: 'top-actions' },
         h('a', { class: 'btn sm primary', href: `mailto:${m.email}?subject=${encodeURIComponent('Re: your project enquiry')}` }, 'Reply by email'),
         m.phone ? h('a', { class: 'btn sm', href: `tel:${m.phone}` }, `Call ${m.phone}`) : null,
-        h('button', { class: 'btn sm', onclick: async () => { m.read = !m.read; await api(`/messages/${m.id}`, { method: 'PATCH', body: { read: m.read } }); draw(); updateUnread(); } }, m.read ? 'Mark unread' : 'Mark read'),
+        h('button', { class: 'btn sm', onclick: async () => { m.read = !m.read; await inboxApi(`/${encodeURIComponent(m.id)}`, { method: 'PATCH', body: JSON.stringify({ read: m.read }) }); draw(); updateUnread(msgs); } }, m.read ? 'Mark unread' : 'Mark read'),
         h('button', { class: 'btn sm danger', onclick: async () => {
           if (!(await confirmBox('Delete message?', `From ${m.name}.`))) return;
-          await api(`/messages/${m.id}`, { method: 'DELETE' }); msgs.splice(msgs.indexOf(m), 1); draw(); updateUnread();
+          await inboxApi(`/${encodeURIComponent(m.id)}`, { method: 'DELETE' }); msgs.splice(msgs.indexOf(m), 1); draw(); updateUnread(msgs);
         } }, 'Delete')));
     return h('div', { class: 'row', style: 'flex-direction:column;align-items:stretch' },
-      h('div', { style: 'display:flex;gap:12px;align-items:center;cursor:pointer', onclick: async () => {
+      h('div', { style: 'display:flex;gap:12px;align-items:center;cursor:pointer', onclick: () => {
         body.hidden = !body.hidden;
-        if (!m.read) { m.read = true; api(`/messages/${m.id}`, { method: 'PATCH', body: { read: true } }).then(updateUnread); }
+        if (!m.read) { m.read = true; inboxApi(`/${encodeURIComponent(m.id)}`, { method: 'PATCH', body: JSON.stringify({ read: true }) }).then(() => updateUnread(msgs)); draw(); }
       } },
         h('div', { class: 'grow' }, h('div', { class: 'title' }, m.name, m.company ? h('span', { class: 'muted' }, ` · ${m.company}`) : null),
           h('div', { class: 'sub' }, `${m.email} — ${m.message.slice(0, 120)}`)),
@@ -631,49 +879,52 @@ async function vInbox() {
   return h('div', {}, head('Inbox', 'Messages sent through the contact form.'), box);
 }
 
-async function vHistory() {
-  setCrumbs('History');
-  const revs = await api('/revisions');
-  return h('div', {}, head('History', S.mode === 'github' ? 'Every publish is a commit in the GitHub repo. Preview any version or roll back to it.' : 'Every publish saves the previous version (last 100 kept). Preview any version or roll back to it.'),
-    h('div', { class: 'panel' }, revs.length ? h('div', { class: 'rows' }, revs.map((r) => h('div', { class: 'row' },
-      h('div', { class: 'grow' }, h('div', { class: 'title' }, fmtDate(r.savedAt)), h('div', { class: 'sub' }, `${r.note || 'Version'} — by ${r.author || 'admin'}`)),
-      h('button', { class: 'btn sm', onclick: async () => openPreview('', await api(`/revisions/${r.id}`)) }, 'Preview'),
-      h('button', { class: 'btn sm', onclick: async () => {
-        if (isDirty() && !(await confirmBox('Unpublished edits', 'Restoring discards your unpublished edits. Continue?', 'Continue', false))) return;
-        if (!(await confirmBox('Restore this version?', 'The live site will go back to this version. The current version is saved in History first.', 'Restore', false))) return;
-        try { await api(`/revisions/${r.id}/restore`, { method: 'POST', body: {} }); await loadContent(); toast('Version restored'); route(); } catch (e) { toast(e.message, true); }
-      } }, 'Restore'))))
-      : h('div', { class: 'empty' }, 'No history yet — it starts with your first publish.')));
+function updateUnread(msgs) {
+  const n = msgs.filter((m) => !m.read).length;
+  const b = $('#unread'); b.hidden = !n; b.textContent = n;
 }
 
-async function vAccount() {
-  setCrumbs('Admins & password');
-  const users = await api('/users');
-  const pw = { current: '', next: '' };
-  const nu = { username: '', password: '' };
-  const inp = (o, k, type = 'password', ph = '') => h('input', { type, placeholder: ph, autocomplete: type === 'password' ? 'new-password' : 'off', oninput: (e) => { o[k] = e.target.value; } });
-  return h('div', {}, head('Admins & password', `Signed in as ${S.me}.`),
-    h('div', { class: 'panel' }, h('div', { class: 'panel-h' }, h('h2', {}, 'Change your password')),
-      h('div', { class: 'panel-b' }, h('div', { class: 'fields' },
-        h('div', { class: 'field' }, h('label', {}, 'Current password'), inp(pw, 'current')),
-        h('div', { class: 'field' }, h('label', {}, 'New password (10+ characters)'), inp(pw, 'next'))),
-        h('div', { style: 'margin-top:14px' }, h('button', { class: 'btn primary', onclick: async () => {
-          try { await api('/password', { method: 'POST', body: pw }); toast('Password changed'); route(); } catch (e) { toast(e.message, true); }
-        } }, 'Change password')))),
-    h('div', { class: 'panel' }, h('div', { class: 'panel-h' }, h('h2', {}, 'Admin accounts')),
-      h('div', { class: 'rows' }, users.map((u) => h('div', { class: 'row' },
-        h('div', { class: 'grow' }, h('div', { class: 'title' }, u.username, u.username === S.me ? h('span', { class: 'muted' }, ' (you)') : null), h('div', { class: 'sub' }, `Added ${fmtDate(u.createdAt)}`)),
-        u.username !== S.me ? h('button', { class: 'btn sm danger', onclick: async () => {
-          if (!(await confirmBox(`Remove ${u.username}?`, 'They will be signed out and can no longer access the admin.', 'Remove'))) return;
-          try { await api(`/users/${encodeURIComponent(u.username)}`, { method: 'DELETE' }); route(); } catch (e) { toast(e.message, true); }
-        } }, 'Remove') : null))),
-      h('div', { class: 'panel-b', style: 'border-top:1px solid var(--border)' }, h('h3', { style: 'margin-bottom:10px' }, 'Add an admin'),
-        h('div', { class: 'fields' },
-          h('div', { class: 'field' }, h('label', {}, 'Username'), inp(nu, 'username', 'text')),
-          h('div', { class: 'field' }, h('label', {}, 'Password (10+ characters)'), inp(nu, 'password'))),
-        h('div', { style: 'margin-top:14px' }, h('button', { class: 'btn', onclick: async () => {
-          try { await api('/users', { method: 'POST', body: nu }); toast(`Added ${nu.username}`); route(); } catch (e) { toast(e.message, true); }
-        } }, 'Add admin')))));
+async function vHistory() {
+  setCrumbs('History');
+  const commits = await GH.req('GET', GH.repo(`/commits?path=${encodeURIComponent(CONTENT_PATH)}&sha=${encodeURIComponent(CFG.branch)}&per_page=40`));
+  const load = async (sha) => {
+    const f = await GH.req('GET', GH.repo(`/contents/${CONTENT_PATH}?ref=${sha}`));
+    return JSON.parse(b64ToText(f.content));
+  };
+  return h('div', {}, head('History', 'Every version of the live site content (from the GitHub history of main). Preview any version, or load it into the editor to put it back.'),
+    h('div', { class: 'panel' }, commits.length ? h('div', { class: 'rows' }, commits.map((c, i) => h('div', { class: 'row' },
+      h('div', { class: 'grow' }, h('div', { class: 'title' }, c.commit.message.split('\n')[0], i === 0 ? h('span', { class: 'tag ok', style: 'margin-left:8px' }, 'live') : null),
+        h('div', { class: 'sub' }, `${fmtDate(c.commit.author.date)} · ${c.author ? `@${c.author.login}` : c.commit.author.name}`)),
+      h('a', { class: 'btn sm', href: c.html_url, target: '_blank', rel: 'noopener' }, 'Changes ↗'),
+      h('button', { class: 'btn sm', onclick: async () => { try { openPreview('', await load(c.sha), `Version from ${fmtDate(c.commit.author.date)}`); } catch (e) { toast(e.message, true); } } }, 'Preview'),
+      i === 0 ? null : h('button', { class: 'btn sm', onclick: async () => {
+        if (isDirty() && !(await confirmBox('Replace your edits?', 'Loading this version replaces your unpublished edits.', 'Load version', false))) return;
+        try {
+          const old = await load(c.sha);
+          old.updatedAt = S.content.updatedAt; S.content = old; dirty();
+          toast('Old version loaded — Publish to send it for review'); location.hash = '#/';
+        } catch (e) { toast(e.message, true); }
+      } }, 'Restore'))))
+      : h('div', { class: 'empty' }, 'No history yet.')));
+}
+
+function vAccount() {
+  setCrumbs('Admins');
+  return h('div', {}, head('Admins', 'Admin access is managed on GitHub.'),
+    h('div', { class: 'panel' }, h('div', { class: 'row' },
+      S.me.avatar_url ? h('img', { src: S.me.avatar_url, alt: '', width: 40, height: 40, style: 'border-radius:50%' }) : null,
+      h('div', { class: 'grow' }, h('div', { class: 'title' }, S.me.name || S.me.login), h('div', { class: 'sub' }, `Signed in as @${S.me.login} with a GitHub token`)),
+      h('button', { class: 'btn sm', onclick: () => signOut() }, 'Sign out'))),
+    h('div', { class: 'panel' }, h('div', { class: 'panel-b' },
+      h('h3', { style: 'margin-bottom:8px' }, 'Who can edit the website?'),
+      h('p', {}, 'Anyone with write access to the GitHub repository ', h('b', {}, CFG.repo), ' can sign in here with their own GitHub token.'),
+      h('ul', {},
+        h('li', {}, h('b', {}, 'Add an admin: '), 'invite them as a collaborator with Write access, then send them this page.'),
+        h('li', {}, h('b', {}, 'Remove an admin: '), 'remove them as a collaborator. Their token stops working immediately.'),
+        h('li', {}, h('b', {}, 'Lost device: '), 'delete the token at github.com → Settings → Developer settings → Personal access tokens.')),
+      h('div', { class: 'top-actions', style: 'margin-top:12px' },
+        h('a', { class: 'btn', href: `https://github.com/${CFG.repo}/settings/access`, target: '_blank', rel: 'noopener' }, 'Manage collaborators ↗'),
+        h('a', { class: 'btn', href: 'https://github.com/settings/personal-access-tokens', target: '_blank', rel: 'noopener' }, 'My tokens ↗')))));
 }
 
 function vAdvanced() {
@@ -682,18 +933,25 @@ function vAdvanced() {
   const fileIn = h('input', { type: 'file', accept: '.json,application/json', hidden: true, onchange: async () => {
     try { ta.value = JSON.stringify(JSON.parse(await fileIn.files[0].text()), null, 2); toast('File loaded — click Apply to use it'); } catch { toast('That file is not valid JSON', true); }
   } });
-  return h('div', {}, head('Advanced', 'Raw access to all site content. Changes here still need Publish.'),
+  const download = () => {
+    const a = h('a', { href: URL.createObjectURL(new Blob([JSON.stringify(S.content, null, 2)], { type: 'application/json' })), download: `getworkdone-content-${new Date().toISOString().slice(0, 10)}.json` });
+    document.body.append(a); a.click(); a.remove();
+  };
+  return h('div', {}, head('Advanced', `Raw access to all site content (${CONTENT_PATH} in the repository). Changes here still need Publish.`),
     h('div', { class: 'panel' }, h('div', { class: 'panel-h' }, h('h2', {}, 'Backup & restore'),
       h('div', { class: 'top-actions' },
-        h('a', { class: 'btn sm', href: '/api/admin/export' }, 'Download backup (.json)'),
+        h('button', { class: 'btn sm', onclick: download }, 'Download backup (.json)'),
         h('button', { class: 'btn sm', onclick: () => fileIn.click() }, 'Load backup file…'), fileIn,
         h('button', { class: 'btn sm danger', onclick: async () => {
-          if (!(await confirmBox('Reset all content?', 'Replaces everything with the original getworkdone.space content and publishes it immediately. The current version is kept in History.', 'Reset'))) return;
-          await api('/reset', { method: 'POST', body: {} }); await loadContent(); toast('Content reset'); route();
+          if (!(await confirmBox('Load the original content?', 'Replaces all content in the editor with the original getworkdone.space content. Nothing changes on the site until you publish.', 'Load original'))) return;
+          try {
+            const f = await GH.req('GET', GH.repo(`/contents/data/seed.json?ref=${encodeURIComponent(S.work.branch)}`));
+            const c = JSON.parse(b64ToText(f.content)); c.updatedAt = S.content.updatedAt; S.content = c; dirty(); route();
+          } catch (e) { toast(e.message, true); }
         } }, 'Reset to original'))),
       h('div', { class: 'panel-b' }, ta, h('div', { style: 'margin-top:12px;display:flex;gap:8px' },
         h('button', { class: 'btn primary', onclick: () => {
-          try { const c = JSON.parse(ta.value); c.updatedAt = S.content.updatedAt; S.content = c; dirty(); toast('Applied — review, then Publish changes'); } catch (e) { toast(`Invalid JSON: ${e.message}`, true); }
+          try { const c = JSON.parse(ta.value); c.updatedAt = S.content.updatedAt; S.content = c; dirty(); toast('Applied — review, then Publish'); } catch (e) { toast(`Invalid JSON: ${e.message}`, true); }
         } }, 'Apply JSON'),
         h('button', { class: 'btn', onclick: () => { ta.value = JSON.stringify(S.content, null, 2); } }, 'Reload from editor')))));
 }
@@ -705,68 +963,97 @@ async function route() {
   v.classList.remove('wide');
   document.querySelectorAll('.side-nav a').forEach((l) => l.classList.toggle('on', l.dataset.view === (a || 'overview')));
   $('#side').classList.remove('open');
-  const map = { '': vOverview, pages: () => (b ? vPage(b) : vPages()), nav: vNav, footer: vFooter, settings: () => vSettings(decodeURIComponent(b)),
-    media: vMedia, inbox: vInbox, history: vHistory, account: vAccount, advanced: vAdvanced };
+  const map = { '': vOverview, pages: () => (b ? vPage(decodeURIComponent(b)) : vPages()), nav: vNav, footer: vFooter, settings: () => vSettings(decodeURIComponent(b)),
+    media: vMedia, review: vReview, inbox: vInbox, history: vHistory, account: vAccount, advanced: vAdvanced };
   refreshLinkList();
   try {
-    const el = await (map[a] || vOverview)();
-    v.replaceChildren(el);
+    v.replaceChildren(await (map[a] || vOverview)());
   } catch (e) { v.replaceChildren(h('div', { class: 'empty' }, `Could not load: ${e.message}`)); }
   if (location.hash !== S.lastHash) window.scrollTo(0, 0);
   S.lastHash = location.hash;
 }
 
-async function updateUnread() {
-  try {
-    const n = (await api('/messages')).filter((m) => !m.read).length;
-    const b = $('#unread'); b.hidden = !n; b.textContent = n;
-  } catch { /* ignore */ }
+// ---------------------------------------------------------------- sign in / out
+function signOut(reason) {
+  sessionStorage.removeItem(TOKEN_KEY); localStorage.removeItem(TOKEN_KEY);
+  GH.token = ''; S.ready = false;
+  window.onbeforeunload = null;
+  showSignin(reason);
 }
 
-async function loadContent() {
-  S.content = await api('/content');
-  S.savedJson = JSON.stringify(S.content);
-  dirty();
+function showSignin(reason) {
+  $('#app').hidden = true;
+  $('#signin').hidden = false;
+  $('#err').textContent = reason || '';
 }
 
-async function init() {
-  const [me, schemas] = await Promise.all([api('/me'), api('/schemas')]);
-  S.me = me.username; S.schemas = schemas; S.mode = me.mode;
-  $('.side-foot a').href = me.siteUrl || '/';
-  $('#me').textContent = `(${S.me})`;
-  await loadContent();
-  // Offer to recover edits from a closed tab / expired session.
+async function signIn(token) {
+  GH.token = token;
+  const [me, repo] = await Promise.all([GH.req('GET', '/user'), GH.req('GET', GH.repo(''))]);
+  if (!repo.permissions || !repo.permissions.push) throw new Error(`@${me.login} does not have write access to ${CFG.repo}.`);
+  S.me = me;
+  return me;
+}
+
+async function start() {
+  $('#me').textContent = `(@${S.me.login})`;
+  $('#signin').hidden = true;
+  $('#app').hidden = false;
+  await loadWorkspace();
+  S.ready = true;
+  // Offer to recover edits from a closed tab.
   try {
-    const d = JSON.parse(localStorage.getItem(LOCAL_DRAFT) || 'null');
-    if (d && JSON.stringify(d.content) !== S.savedJson) {
-      const same = (d.base || '') === (S.content.updatedAt || '');
-      if (await confirmBox('Recover unpublished edits?', `You have edits from an earlier session that were never published${same ? '' : ' (the site has been published since then, so recovering will overwrite those newer changes)'}.`, 'Recover', false)) {
-        d.content.updatedAt = S.content.updatedAt; S.content = d.content; dirty();
-      } else localStorage.removeItem(LOCAL_DRAFT);
+    const d = localStorage.getItem(draftKey());
+    if (d && d !== S.savedJson) {
+      if (await confirmBox('Recover unpublished edits?', 'You have edits from an earlier visit that were never published.', 'Recover', false)) S.content = JSON.parse(d);
+      else localStorage.removeItem(draftKey());
     }
   } catch { /* ignore */ }
+  dirty();
   route();
-  updateUnread();
+  inboxApi().then(updateUnread).catch(() => {});
 }
 
-window.addEventListener('hashchange', route);
-window.addEventListener('beforeunload', (e) => { if (isDirty()) { e.preventDefault(); e.returnValue = ''; } });
-document.addEventListener('keydown', (e) => { if ((e.metaKey || e.ctrlKey) && e.key === 's') { e.preventDefault(); publish(); } });
-$('#saveBtn').addEventListener('click', publish);
+function initSignin() {
+  document.querySelectorAll('.repo-name').forEach((el) => { el.textContent = CFG.repo; });
+  document.querySelectorAll('.repo-short').forEach((el) => { el.textContent = CFG.repo.split('/')[1]; });
+  const [owner] = CFG.repo.split('/');
+  const params = new URLSearchParams({ name: `${CFG.repo.split('/')[1]} admin (${new Date().toISOString().slice(0, 10)})`, description: `Edit ${CFG.siteUrl} from the admin dashboard`, target_name: owner, expires_in: '365', contents: 'write', pull_requests: 'write' });
+  $('#tokenLink').href = `https://github.com/settings/personal-access-tokens/new?${params}`;
+  $('#login').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const fd = new FormData(e.target);
+    const token = String(fd.get('token') || '').trim();
+    const btn = e.target.querySelector('button');
+    $('#err').textContent = ''; btn.disabled = true; btn.textContent = 'Checking…';
+    try {
+      await signIn(token);
+      (fd.get('remember') ? localStorage : sessionStorage).setItem(TOKEN_KEY, token);
+      e.target.reset();
+      await start();
+    } catch (x) { GH.token = ''; $('#err').textContent = x.message; } finally { btn.disabled = false; btn.textContent = 'Sign in'; }
+  });
+}
+
+window.addEventListener('hashchange', () => { if (S.ready) route(); });
+window.addEventListener('beforeunload', (e) => { if (S.ready && isDirty()) { e.preventDefault(); e.returnValue = ''; } });
+document.addEventListener('keydown', (e) => { if (S.ready && (e.metaKey || e.ctrlKey) && e.key === 's') { e.preventDefault(); openPublish(); } });
+$('#saveBtn').addEventListener('click', openPublish);
 $('#discardBtn').addEventListener('click', discard);
 $('#previewBtn').addEventListener('click', () => {
   const [, a, b] = location.hash.replace(/^#/, '').split('/');
-  const p = a === 'pages' && b && S.content.pages.find((x) => x.id === b);
+  const p = a === 'pages' && b && S.content.pages.find((x) => x.id === decodeURIComponent(b));
   openPreview(p ? p.slug : '');
 });
 $('#menuToggle').addEventListener('click', () => $('#side').classList.toggle('open'));
 $('#logout').addEventListener('click', async () => {
-  if (isDirty() && !(await confirmBox('Sign out?', 'You have unpublished changes. They are kept on this computer and offered back next time you sign in.', 'Sign out', false))) return;
-  if (isDirty()) saveLocalDraft();
-  await fetch('/api/admin/logout', { method: 'POST', headers: { 'X-Admin': '1' } });
-  window.onbeforeunload = null; S.savedJson = JSON.stringify(S.content);
-  location.href = '/admin/login';
+  if (isDirty() && !(await confirmBox('Sign out?', 'Your unpublished text edits are kept on this computer and offered back next time. New images that were not published will be lost.', 'Sign out', false))) return;
+  signOut();
 });
 
-init().catch((e) => { view().replaceChildren(h('div', { class: 'empty' }, `Failed to start: ${e.message}`)); });
+initSignin();
+const saved = sessionStorage.getItem(TOKEN_KEY) || localStorage.getItem(TOKEN_KEY);
+if (saved) {
+  signIn(saved).then(start).catch((e) => signOut(e.message === 'Signed out' ? '' : `Please sign in again (${e.message})`));
+} else showSignin();
 })();

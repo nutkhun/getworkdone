@@ -4,11 +4,34 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Admin · getworkdone</title>
-<link rel="icon" href="/logo-mark.png">
+<link rel="icon" href="/favicon-32.png">
 <link rel="stylesheet" href="/admin/admin.css">
 </head>
 <body>
-<div class="app">
+<!-- Sign-in -->
+<div class="login-body" id="signin" hidden>
+  <main class="login-card">
+    <div class="brand"><img src="/logo-mark.png" alt="" width="28" height="28"><b>getworkdone</b><span class="pill">Admin</span></div>
+    <h1>Sign in with GitHub</h1>
+    <p class="muted">The website lives in the GitHub repository <b class="repo-name"></b>. Anyone with write access to it can edit the site here.</p>
+    <ol class="steps-list">
+      <li><a class="btn sm" id="tokenLink" target="_blank" rel="noopener">Create a GitHub token ↗</a>
+        <div class="muted small">Repository access: <b>Only select repositories → <span class="repo-short"></span></b><br>
+        Permissions: <b>Contents</b> and <b>Pull requests</b> → Read and write</div></li>
+      <li>Paste the token below.</li>
+    </ol>
+    <form id="login">
+      <label>GitHub token<input name="token" type="password" autocomplete="off" placeholder="github_pat_…" required></label>
+      <label class="check"><input type="checkbox" name="remember"> Keep me signed in on this device</label>
+      <button class="btn primary" type="submit">Sign in</button>
+      <p class="err" id="err" role="alert"></p>
+    </form>
+    <a class="muted small" href="/">← Back to website</a>
+  </main>
+</div>
+
+<!-- Dashboard -->
+<div class="app" id="app" hidden>
   <aside class="side" id="side">
     <div class="brand"><img src="/logo-mark.png" alt="" width="26" height="26"><b>getworkdone</b><span class="pill">Admin</span></div>
     <nav class="side-nav">
@@ -20,13 +43,14 @@
       <a href="#/settings" data-view="settings"><i>✦</i>Brand, theme &amp; SEO</a>
       <a href="#/media" data-view="media"><i>▧</i>Media</a>
       <div class="side-label">Manage</div>
+      <a href="#/review" data-view="review"><i>⇄</i>Review &amp; merge <span class="badge" id="prCount" hidden></span></a>
       <a href="#/inbox" data-view="inbox"><i>✉</i>Inbox <span class="badge" id="unread" hidden></span></a>
       <a href="#/history" data-view="history"><i>↺</i>History</a>
-      <a href="#/account" data-view="account"><i>◉</i>Admins &amp; password</a>
+      <a href="#/account" data-view="account"><i>◉</i>Admins</a>
       <a href="#/advanced" data-view="advanced"><i>{ }</i>Advanced</a>
     </nav>
     <div class="side-foot">
-      <a href="/" target="_blank" rel="noopener">View website ↗</a>
+      <a href="/" target="_blank" rel="noopener">View live website ↗</a>
       <button class="link" id="logout">Sign out <span id="me"></span></button>
     </div>
   </aside>
@@ -38,7 +62,7 @@
         <span class="status" id="status"></span>
         <button class="btn" id="previewBtn">Preview</button>
         <button class="btn" id="discardBtn" hidden>Discard</button>
-        <button class="btn primary" id="saveBtn" disabled>Publish changes</button>
+        <button class="btn primary" id="saveBtn" disabled>Publish…</button>
       </div>
     </header>
     <div class="view" id="view"><p class="muted pad">Loading…</p></div>
@@ -47,10 +71,13 @@
 <div class="toasts" id="toasts" aria-live="polite"></div>
 <datalist id="page-links"></datalist>
 <datalist id="font-list">
-  <option>Inter</option><option>Space Grotesk</option><option>Manrope</option><option>DM Sans</option><option>Plus Jakarta Sans</option>
+  <option>Inter</option><option>Inter Tight</option><option>Space Grotesk</option><option>Manrope</option><option>DM Sans</option><option>Plus Jakarta Sans</option>
   <option>Outfit</option><option>Sora</option><option>IBM Plex Sans</option><option>IBM Plex Sans Thai</option><option>Noto Sans Thai</option>
   <option>Prompt</option><option>Kanit</option><option>Sarabun</option><option>Poppins</option><option>Montserrat</option><option>Playfair Display</option>
 </datalist>
+<script src="/admin/config.js"></script>
+<script src="/admin/lib/schemas.js"></script>
+<script src="/admin/lib/render.js"></script>
 <script src="/admin/admin.js"></script>
 </body>
 </html>
