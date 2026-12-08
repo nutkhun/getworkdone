@@ -956,6 +956,20 @@ function vAdvanced() {
         h('button', { class: 'btn', onclick: () => { ta.value = JSON.stringify(S.content, null, 2); } }, 'Reload from editor')))));
 }
 
+// ---------------------------------------------------------------- promptbuild usage
+// The dashboard lives on promptbuild itself (same site, so its sign-in cookie works here).
+const PROMPTBUILD_ADMIN = 'https://promptbuild.getworkdone.space/admin';
+function vPromptbuild() {
+  setCrumbs('promptbuild usage');
+  view().classList.add('wide');
+  const frame = h('iframe', { src: `${PROMPTBUILD_ADMIN}?embed=1`, title: 'promptbuild usage', loading: 'lazy',
+    style: 'display:block;width:100%;height:calc(100vh - 190px);min-height:560px;border:0;border-radius:14px;background:#fbf8f4' });
+  return h('div', {},
+    head('promptbuild usage', 'Who uses promptbuild, what they make, which models and what it costs. Sign in to promptbuild with the owner account to see it.',
+      h('a', { class: 'btn', href: PROMPTBUILD_ADMIN, target: '_blank', rel: 'noopener' }, 'Open in new tab ↗')),
+    h('div', { class: 'panel', style: 'padding:0;overflow:hidden' }, frame));
+}
+
 // ---------------------------------------------------------------- router
 async function route() {
   const [, a = '', b = ''] = location.hash.replace(/^#/, '').split('/');
@@ -964,7 +978,7 @@ async function route() {
   document.querySelectorAll('.side-nav a').forEach((l) => l.classList.toggle('on', l.dataset.view === (a || 'overview')));
   $('#side').classList.remove('open');
   const map = { '': vOverview, pages: () => (b ? vPage(decodeURIComponent(b)) : vPages()), nav: vNav, footer: vFooter, settings: () => vSettings(decodeURIComponent(b)),
-    media: vMedia, review: vReview, inbox: vInbox, history: vHistory, account: vAccount, advanced: vAdvanced };
+    media: vMedia, review: vReview, inbox: vInbox, promptbuild: vPromptbuild, history: vHistory, account: vAccount, advanced: vAdvanced };
   refreshLinkList();
   try {
     v.replaceChildren(await (map[a] || vOverview)());
