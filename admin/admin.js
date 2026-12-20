@@ -575,11 +575,11 @@ function reviewBanner() {
 }
 
 function vOverview() {
-  setCrumbs('Overview');
+  setCrumbs(['Portal', '#/'], 'Website');
   const c = S.content;
   const sections = c.pages.reduce((n, p) => n + p.sections.length, 0);
   return h('div', {},
-    head(`Hi ${S.me.name || S.me.login}`, 'Edit anything below, preview it, then Publish. Publishing opens a pull request on GitHub; the live site changes when it is merged.'),
+    head('getworkdone website', 'Edit anything below, preview it, then Publish. Publishing opens a pull request on GitHub; the live site changes when it is merged.'),
     reviewBanner(),
     h('div', { class: 'cards' },
       h('div', { class: 'stat' }, h('span', { class: 'muted' }, 'Pages'), h('b', {}, c.pages.length)),
@@ -956,18 +956,170 @@ function vAdvanced() {
         h('button', { class: 'btn', onclick: () => { ta.value = JSON.stringify(S.content, null, 2); } }, 'Reload from editor')))));
 }
 
-// ---------------------------------------------------------------- promptbuild usage
-// The dashboard lives on promptbuild itself (same site, so its sign-in cookie works here).
-const PROMPTBUILD_ADMIN = 'https://promptbuild.getworkdone.space/admin';
-function vPromptbuild() {
-  setCrumbs('promptbuild usage');
+// ---------------------------------------------------------------- service portal
+// One place to reach every Getworkdone service's admin. The list lives in
+// content.portal (data/content.json) and is edited and published like the rest of the site.
+const PORTAL_GROUPS = ['Website', 'AI creator tools', 'Production & content', 'Desktop apps', 'Other'];
+const SERVICE_FIELDS = [
+  { key: 'name', label: 'Name', kind: 'text' },
+  { key: 'code', label: 'Badge letters (1–3)', kind: 'text' },
+  { key: 'color', label: 'Badge color', kind: 'color' },
+  { key: 'group', label: 'Group', kind: 'select', options: PORTAL_GROUPS },
+  { key: 'description', label: 'What it is / what you manage there', kind: 'text', wide: true },
+  { key: 'adminUrl', label: 'Admin address', kind: 'text', placeholder: 'https://….getworkdone.space/admin', help: 'Where “Open admin” goes. Leave blank if the service has no admin page yet.' },
+  { key: 'appUrl', label: 'App / public address', kind: 'text', placeholder: 'https://….getworkdone.space/' },
+  { key: 'embedUrl', label: 'Show inside this dashboard (optional)', kind: 'text', placeholder: 'https://…/admin?embed=1', help: 'Only works if the service allows being shown in a frame. Leave blank to always open in a new tab.' },
+  { key: 'signIn', label: 'How you sign in there', kind: 'text', placeholder: 'e.g. 4-digit code, Google account' },
+  { key: 'note', label: 'Note for admins', kind: 'text', wide: true },
+];
+
+const safeHref = (u) => (/^https?:\/\//i.test(u || '') || /^#\//.test(u || '') ? u : null);
+const isExternal = (u) => /^https?:\/\//i.test(u || '');
+const hostOf = (u) => { try { return new URL(u).host; } catch { return ''; } };
+const portal = () => {
+  if (!S.content.portal || typeof S.content.portal !== 'object') S.content.portal = { intro: '', services: [] };
+  if (!Array.isArray(S.content.portal.services)) S.content.portal.services = [];
+  return S.content.portal;
+};
+const services = () => portal().services.filter((s) => s && s.name);
+const serviceById = (id) => services().find((s) => s.id === id);
+// The address whose health we check: the admin page if it is external, else the app.
+const probeUrl = (s) => (isExternal(s.adminUrl) ? s.adminUrl : isExternal(s.appUrl) ? s.appUrl : '');
+
+S.status = new Map(); // url -> { status, ms, error }
+S.statusAt = null;
+let statusInflight = null;
+function checkStatus(force = false) {
+  if (statusInflight) return statusInflight;
+  if (!force && S.statusAt && Date.now() - S.statusAt < 120e3) return Promise.resolve();
+  const urls = [...new Set(services().map(probeUrl).filter(Boolean))];
+  statusInflight = fetch('/api/status', { method: 'POST', headers: { Authorization: `Bearer ${GH.token}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ urls }) })
+    .then(async (res) => {
+      const data = await res.json().catch(() => null);
+      if (!data) throw new Error('Status checks only work on the deployed site (Cloudflare Pages).');
+      if (!res.ok) throw new Error(data.error || res.statusText);
+      S.status = new Map(data.results.map((r) => [r.url, r]));
+      S.statusAt = Date.now();
+    })
+    .finally(() => { statusInflight = null; });
+  return statusInflight;
+}
+
+function statusInfo(s) {
+  const u = probeUrl(s);
+  if (s.adminUrl && !isExternal(s.adminUrl)) return { cls: 'ok', text: 'Built in' };
+  if (!u) return { cls: '', text: 'No address' };
+  const r = S.status.get(u);
+  if (!r) return { cls: '', text: S.statusAt ? 'Not checked' : 'Checking…' };
+  const c = r.status;
+  if (c >= 200 && c < 400) return { cls: 'ok', text: c >= 300 ? 'Online · redirects' : 'Online', title: `${c} · ${r.ms} ms` };
+  if (c === 401 || c === 403) return { cls: 'ok', text: 'Online · sign-in', title: `${c} · ${r.ms} ms` };
+  if (c === 404) return { cls: 'warn', text: 'Page not found', title: `404 at ${u}` };
+  if (c === 0) return { cls: 'bad', text: r.error === 'not checked (outside getworkdone.space)' ? 'Not checked' : 'Unreachable', title: r.error };
+  return { cls: 'bad', text: `Error ${c}`, title: `${c} · ${r.ms} ms` };
+}
+
+function serviceLinks(s, { compact } = {}) {
+  const admin = safeHref(s.adminUrl);
+  const app = safeHref(s.appUrl);
+  const out = [];
+  if (admin && !isExternal(admin)) out.push(h('a', { class: 'btn sm primary', href: admin }, 'Manage'));
+  else if (admin) out.push(h('a', { class: 'btn sm primary', href: admin, target: '_blank', rel: 'noopener' }, 'Open admin ↗'));
+  if (safeHref(s.embedUrl)) out.push(h('a', { class: 'btn sm', href: `#/app/${encodeURIComponent(s.id)}` }, compact ? 'Here' : 'Open here'));
+  if (app && app !== admin) out.push(h('a', { class: 'btn sm', href: app, target: '_blank', rel: 'noopener' }, admin ? 'App ↗' : 'Open app ↗'));
+  return out;
+}
+
+function serviceTile(s) {
+  const st = statusInfo(s);
+  const main = safeHref(s.adminUrl) || safeHref(s.appUrl);
+  return h('div', { class: 'svc', 'data-q': `${s.name} ${s.description} ${s.group} ${hostOf(s.adminUrl)} ${hostOf(s.appUrl)}`.toLowerCase() },
+    h('a', { class: 'svc-main', href: main || null, target: main && isExternal(main) ? '_blank' : null, rel: main && isExternal(main) ? 'noopener' : null },
+      h('span', { class: 'svc-badge', style: `--c:${/^#[0-9a-f]{3,8}$/i.test(s.color || '') ? s.color : '#64748b'}` }, (s.code || s.name.slice(0, 2)).slice(0, 3)),
+      h('span', { class: 'svc-txt' },
+        h('b', {}, s.name),
+        h('span', { class: 'muted' }, s.description || ''),
+        h('span', { class: 'svc-host' }, hostOf(s.adminUrl) || hostOf(s.appUrl) || (s.adminUrl && !isExternal(s.adminUrl) ? 'this dashboard' : '')))),
+    h('div', { class: 'svc-foot' },
+      h('span', { class: `dot ${st.cls}`, title: st.title || null }, st.text),
+      s.signIn ? h('span', { class: 'muted small' }, `Sign in: ${s.signIn}`) : null,
+      !s.adminUrl ? h('span', { class: 'tag warn' }, 'No admin page yet') : null,
+      s.note ? h('span', { class: 'muted small' }, s.note) : null),
+    h('div', { class: 'svc-actions' }, serviceLinks(s)));
+}
+
+function vPortal() {
+  setCrumbs('Portal');
+  const list = services();
+  const groups = [...new Set([...PORTAL_GROUPS, ...list.map((s) => s.group || 'Other')])];
+  const body = h('div', {});
+  const draw = () => body.replaceChildren(...groups.map((g) => {
+    const items = list.filter((s) => (s.group || 'Other') === g);
+    if (!items.length) return null;
+    return h('section', { class: 'svc-group' }, h('h2', {}, g), h('div', { class: 'svc-grid' }, items.map(serviceTile)));
+  }).filter(Boolean));
+  const search = h('input', { class: 'svc-search', type: 'search', placeholder: 'Find a service…  ( / )', 'aria-label': 'Find a service',
+    oninput: (e) => {
+      const q = e.target.value.trim().toLowerCase();
+      body.querySelectorAll('.svc').forEach((el) => { el.hidden = q && !el.dataset.q.includes(q); });
+      body.querySelectorAll('.svc-group').forEach((g) => { g.hidden = ![...g.querySelectorAll('.svc')].some((el) => !el.hidden); });
+    } });
+  const stamp = h('span', { class: 'muted small' });
+  const setStamp = (msg) => stamp.replaceChildren(msg || (S.statusAt ? `Status checked ${new Date(S.statusAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}` : ''));
+  const refresh = (force) => checkStatus(force).then(() => { draw(); setStamp(); }, (e) => { S.statusAt = S.statusAt || Date.now(); draw(); setStamp(e.message); });
+  draw(); setStamp();
+  refresh(false);
+  const unread = Number($('#unread').textContent) || 0;
+  return h('div', {},
+    head('Getworkdone admin', portal().intro || 'Every service in one place.',
+      h('button', { class: 'btn', onclick: (e) => { e.target.disabled = true; setStamp('Checking…'); refresh(true).finally(() => { e.target.disabled = false; }); } }, '↻ Check status'),
+      h('a', { class: 'btn', href: '#/portal-edit' }, 'Edit services')),
+    h('div', { class: 'portal-bar' }, search, stamp,
+      S.openPRs.length ? h('a', { class: 'tag warn', href: '#/review' }, `${S.openPRs.length} website change${S.openPRs.length > 1 ? 's' : ''} waiting for review`) : null,
+      unread ? h('a', { class: 'tag unread', href: '#/inbox' }, `${unread} unread message${unread > 1 ? 's' : ''}`) : null),
+    list.length ? body : h('div', { class: 'panel empty' }, 'No services yet. ', h('a', { href: '#/portal-edit' }, 'Add the first one')));
+}
+
+function vPortalEdit() {
+  setCrumbs(['Portal', '#/'], 'Edit services');
+  const p = portal();
+  for (const s of p.services) if (!s.id) s.id = uid('svc');
+  const editor = listEditor(p, { key: 'services', label: 'Services', itemLabel: 'name', fields: SERVICE_FIELDS });
+  // Give new services an id as soon as they're added.
+  editor.addEventListener('click', () => setTimeout(() => { for (const s of p.services) if (!s.id) s.id = uid('svc'); }), true);
+  return h('div', {},
+    head('Edit services', 'Add, remove or reorder the services on the portal. Changes go live through Publish, like any other edit.',
+      h('a', { class: 'btn', href: '#/' }, '← Back to portal')),
+    h('div', { class: 'panel' }, h('div', { class: 'panel-b' },
+      fields([{ key: 'intro', label: 'Line under the portal title', kind: 'text', wide: true }], p),
+      h('div', { class: 'lbl', style: 'margin-top:14px' }, 'Services'), editor)));
+}
+
+function vApp(id) {
+  const s = serviceById(id);
+  if (!s || !safeHref(s.embedUrl)) { location.hash = '#/'; return h('div', {}); }
+  setCrumbs(['Portal', '#/'], s.name);
   view().classList.add('wide');
-  const frame = h('iframe', { src: `${PROMPTBUILD_ADMIN}?embed=1`, title: 'promptbuild usage', loading: 'lazy',
+  const frame = h('iframe', { src: s.embedUrl, title: s.name, loading: 'lazy', referrerpolicy: 'strict-origin',
     style: 'display:block;width:100%;height:calc(100vh - 190px);min-height:560px;border:0;border-radius:14px;background:#fbf8f4' });
   return h('div', {},
-    head('promptbuild usage', 'Who uses promptbuild, what they make, which models and what it costs. Sign in to promptbuild with the owner account to see it.',
-      h('a', { class: 'btn', href: PROMPTBUILD_ADMIN, target: '_blank', rel: 'noopener' }, 'Open in new tab ↗')),
+    head(s.name, `${s.description || ''}${s.signIn ? ` · Sign in with: ${s.signIn}` : ''}. If this stays blank, the service doesn't allow being shown here — open it in a new tab.`, ...serviceLinks({ ...s, embedUrl: '' })),
     h('div', { class: 'panel', style: 'padding:0;overflow:hidden' }, frame));
+}
+
+// Sidebar list of services, kept in sync with the portal list.
+function drawServiceNav() {
+  const nav = $('#svcNav');
+  if (!nav || !S.content) return;
+  const [, a = '', b = ''] = location.hash.replace(/^#/, '').split('/');
+  nav.replaceChildren(...services().filter((s) => s.id !== 'site').map((s) => {
+    const embed = safeHref(s.embedUrl);
+    const href = embed ? `#/app/${encodeURIComponent(s.id)}` : safeHref(s.adminUrl) || safeHref(s.appUrl);
+    if (!href) return null;
+    const ext = isExternal(href);
+    return h('a', { href, target: ext ? '_blank' : null, rel: ext ? 'noopener' : null, class: a === 'app' && decodeURIComponent(b) === s.id ? 'on' : null },
+      h('i', { class: 'svc-mini', style: `--c:${s.color || '#64748b'}` }), s.name, ext ? h('span', { class: 'ext' }, '↗') : null);
+  }).filter(Boolean));
 }
 
 // ---------------------------------------------------------------- router
@@ -975,13 +1127,14 @@ async function route() {
   const [, a = '', b = ''] = location.hash.replace(/^#/, '').split('/');
   const v = view();
   v.classList.remove('wide');
-  document.querySelectorAll('.side-nav a').forEach((l) => l.classList.toggle('on', l.dataset.view === (a || 'overview')));
+  document.querySelectorAll('.side-nav a[data-view]').forEach((l) => l.classList.toggle('on', l.dataset.view === (a || 'portal')));
+  drawServiceNav();
   $('#side').classList.remove('open');
-  const map = { '': vOverview, pages: () => (b ? vPage(decodeURIComponent(b)) : vPages()), nav: vNav, footer: vFooter, settings: () => vSettings(decodeURIComponent(b)),
-    media: vMedia, review: vReview, inbox: vInbox, promptbuild: vPromptbuild, history: vHistory, account: vAccount, advanced: vAdvanced };
+  const map = { '': vPortal, site: vOverview, 'portal-edit': vPortalEdit, app: () => vApp(decodeURIComponent(b)), promptbuild: () => vApp('promptbuild'), pages: () => (b ? vPage(decodeURIComponent(b)) : vPages()), nav: vNav, footer: vFooter, settings: () => vSettings(decodeURIComponent(b)),
+    media: vMedia, review: vReview, inbox: vInbox, history: vHistory, account: vAccount, advanced: vAdvanced };
   refreshLinkList();
   try {
-    v.replaceChildren(await (map[a] || vOverview)());
+    v.replaceChildren(await (map[a] || vPortal)());
   } catch (e) { v.replaceChildren(h('div', { class: 'empty' }, `Could not load: ${e.message}`)); }
   if (location.hash !== S.lastHash) window.scrollTo(0, 0);
   S.lastHash = location.hash;
@@ -1052,6 +1205,12 @@ function initSignin() {
 window.addEventListener('hashchange', () => { if (S.ready) route(); });
 window.addEventListener('beforeunload', (e) => { if (S.ready && isDirty()) { e.preventDefault(); e.returnValue = ''; } });
 document.addEventListener('keydown', (e) => { if (S.ready && (e.metaKey || e.ctrlKey) && e.key === 's') { e.preventDefault(); openPublish(); } });
+document.addEventListener('keydown', (e) => {
+  const t = e.target;
+  if (e.key !== '/' || e.metaKey || e.ctrlKey || e.altKey || (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)))) return;
+  const box = $('.svc-search');
+  if (box) { e.preventDefault(); box.focus(); }
+});
 $('#saveBtn').addEventListener('click', openPublish);
 $('#discardBtn').addEventListener('click', discard);
 $('#previewBtn').addEventListener('click', () => {
