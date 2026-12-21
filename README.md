@@ -19,6 +19,13 @@ There are no servers or databases to run, and everything fits in GitHub's and Cl
 
 ## One-time Cloudflare setup
 
+**Deploys run from GitHub Actions** (`.github/workflows/deploy.yml`). Every merge to `main` builds the site and uploads it to the Cloudflare Pages project `getworkdone`, and every pull request gets a preview address. This needs two repository secrets, set under **Settings → Secrets and variables → Actions**:
+- `CLOUDFLARE_API_TOKEN`: in Cloudflare, go to **My Profile → API Tokens → Create Custom Token** and give it the permission **Account → Cloudflare Pages → Edit**.
+- `CLOUDFLARE_ACCOUNT_ID`: shown on the Workers & Pages overview page.
+
+The steps below describe the alternative: Cloudflare's own Git integration. Skip step 1 if you use the workflow; steps 2 and 3 still apply.
+
+
 1. Go to **Cloudflare dashboard → Workers & Pages → Create → Pages → Connect to Git**, choose **nutkhun/getworkdone**, and use these build settings:
    - Production branch: `main`
    - Build command: `npm run build`
