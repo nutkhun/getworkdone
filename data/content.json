@@ -33,33 +33,25 @@
         "href": "/"
       },
       {
-        "label": "Services",
-        "href": "/services"
+        "label": "How we work",
+        "href": "/how-we-work"
       },
       {
-        "label": "Process",
-        "href": "/process"
-      },
-      {
-        "label": "Systems",
-        "href": "/systems"
-      },
-      {
-        "label": "Work",
-        "href": "/project-gallery"
-      },
-      {
-        "label": "About",
-        "href": "/about"
+        "label": "Online Services",
+        "href": "/online-services"
       },
       {
         "label": "Download",
         "href": "/download"
+      },
+      {
+        "label": "About us",
+        "href": "/about"
       }
     ],
     "cta": {
-      "label": "Start a Project",
-      "href": "/contact"
+      "label": "",
+      "href": ""
     }
   },
   "footer": {
@@ -70,40 +62,56 @@
     "website": "getworkdone.space",
     "columns": [
       {
-        "title": "Company",
+        "title": "Explore",
         "links": [
           {
-            "label": "About",
-            "href": "/about"
+            "label": "Home",
+            "href": "/"
           },
           {
-            "label": "Process",
-            "href": "/process"
+            "label": "How we work",
+            "href": "/how-we-work"
           },
           {
-            "label": "Project Gallery",
-            "href": "/project-gallery"
+            "label": "Online Services",
+            "href": "/online-services"
           },
           {
             "label": "Download",
             "href": "/download"
+          },
+          {
+            "label": "About us",
+            "href": "/about"
           }
         ]
       },
       {
-        "title": "Build",
+        "title": "Online services",
         "links": [
           {
-            "label": "Services",
-            "href": "/services"
+            "label": "PromptCut",
+            "href": "https://promptcut.getworkdone.space/"
           },
           {
-            "label": "Systems",
-            "href": "/systems"
+            "label": "PromptBuild",
+            "href": "https://promptbuild.getworkdone.space/"
           },
           {
-            "label": "Start a Project",
-            "href": "/contact"
+            "label": "PromptAds",
+            "href": "https://promptads.getworkdone.space/"
+          },
+          {
+            "label": "PromptLive",
+            "href": "https://promptlive.getworkdone.space/"
+          },
+          {
+            "label": "Podcast Lab",
+            "href": "https://podcastlab.getworkdone.space/"
+          },
+          {
+            "label": "Branditor",
+            "href": "https://branditor.getworkdone.space/"
           }
         ]
       },
@@ -117,6 +125,10 @@
           {
             "label": "+66 91 419 9491",
             "href": "tel:+66914199491"
+          },
+          {
+            "label": "Start a Project",
+            "href": "/contact"
           }
         ]
       }
@@ -148,338 +160,76 @@
                 "style": "primary"
               },
               {
-                "label": "Explore Systems",
-                "href": "/systems",
+                "label": "How we work",
+                "href": "/how-we-work",
                 "style": "secondary"
               }
             ],
-            "tagline": "Inventory. HR. Finance. Operations. Reports. Approvals. Dashboards. Built around the way your business actually works."
+            "tagline": "Inventory. HR. Finance. Operations. Reports. Approvals. Dashboards. Built around the way your business actually works.",
+            "highlight": "done.",
+            "size": "large",
+            "align": "center"
           }
         },
         {
-          "id": "demo",
-          "type": "tabs",
+          "id": "what-we-do",
+          "type": "pillars",
           "hidden": false,
           "data": {
             "number": "01",
-            "eyebrow": "See it work",
-            "heading": "Pick your industry. Watch it run.",
-            "body": "These are not pictures of dashboards. Choose a system and watch one real job move through it end to end, with stock, people and the day's numbers reacting as it goes.",
-            "tabs": [
-              {
-                "label": "Warehouse",
-                "title": "Order to shipment",
-                "steps": [
-                  {
-                    "title": "Order in",
-                    "body": "An order arrives from the shop, a rep, or a form. Nobody re-types it."
-                  },
-                  {
-                    "title": "Reserved",
-                    "body": "Stock is reserved the moment the order lands, so nothing is sold twice."
-                  },
-                  {
-                    "title": "Picking",
-                    "body": "A pick list goes to the right person with bin locations, in walking order."
-                  },
-                  {
-                    "title": "Packed",
-                    "body": "Packing is scanned and checked against the order before it leaves."
-                  },
-                  {
-                    "title": "Shipped",
-                    "body": "Tracking goes to the customer and the day's numbers update on their own."
-                  }
-                ],
-                "stats": [
-                  {
-                    "label": "Orders today",
-                    "value": "128"
-                  },
-                  {
-                    "label": "Picked",
-                    "value": "96"
-                  },
-                  {
-                    "label": "Shipped",
-                    "value": "71"
-                  },
-                  {
-                    "label": "Avg. pick time",
-                    "value": "4m 12s"
-                  }
-                ]
-              },
-              {
-                "label": "Documents",
-                "title": "Request to signed file",
-                "steps": [
-                  {
-                    "title": "Uploaded",
-                    "body": "A document comes in and is tagged to the right client and project."
-                  },
-                  {
-                    "title": "Reviewed",
-                    "body": "The right reviewer is notified and comments stay on the file."
-                  },
-                  {
-                    "title": "Approved",
-                    "body": "Approval is one click, with a timestamped audit trail."
-                  },
-                  {
-                    "title": "Filed",
-                    "body": "The final version is filed where everyone can find it."
-                  }
-                ],
-                "stats": [
-                  {
-                    "label": "In review",
-                    "value": "14"
-                  },
-                  {
-                    "label": "Approved today",
-                    "value": "22"
-                  },
-                  {
-                    "label": "Avg. turnaround",
-                    "value": "3h"
-                  }
-                ]
-              },
-              {
-                "label": "Logistics",
-                "title": "Booking to delivery",
-                "steps": [
-                  {
-                    "title": "Booked",
-                    "body": "A shipment is booked with pickup, drop-off and cargo details."
-                  },
-                  {
-                    "title": "Dispatched",
-                    "body": "A driver and vehicle are assigned based on route and load."
-                  },
-                  {
-                    "title": "In transit",
-                    "body": "Status updates arrive without anyone phoning the driver."
-                  },
-                  {
-                    "title": "Delivered",
-                    "body": "Proof of delivery is captured and the invoice is raised."
-                  }
-                ],
-                "stats": [
-                  {
-                    "label": "Active trips",
-                    "value": "36"
-                  },
-                  {
-                    "label": "On time",
-                    "value": "94%"
-                  },
-                  {
-                    "label": "Delivered",
-                    "value": "212"
-                  }
-                ]
-              },
-              {
-                "label": "Team workflow",
-                "title": "Request to done",
-                "steps": [
-                  {
-                    "title": "Requested",
-                    "body": "Work is requested through one form, not six chat threads."
-                  },
-                  {
-                    "title": "Assigned",
-                    "body": "It lands with the right owner and a due date."
-                  },
-                  {
-                    "title": "In progress",
-                    "body": "Everyone sees status without asking for an update."
-                  },
-                  {
-                    "title": "Done",
-                    "body": "Completion is logged and feeds the weekly report."
-                  }
-                ],
-                "stats": [
-                  {
-                    "label": "Open tasks",
-                    "value": "48"
-                  },
-                  {
-                    "label": "Closed this week",
-                    "value": "131"
-                  }
-                ]
-              },
-              {
-                "label": "HR",
-                "title": "Leave request to payroll",
-                "steps": [
-                  {
-                    "title": "Requested",
-                    "body": "An employee requests leave from their phone."
-                  },
-                  {
-                    "title": "Approved",
-                    "body": "Their manager approves it in one tap, with the team calendar in view."
-                  },
-                  {
-                    "title": "Recorded",
-                    "body": "Balances update and the calendar blocks the dates."
-                  },
-                  {
-                    "title": "Payroll",
-                    "body": "Payroll picks it up automatically at month end."
-                  }
-                ],
-                "stats": [
-                  {
-                    "label": "Employees",
-                    "value": "84"
-                  },
-                  {
-                    "label": "On leave today",
-                    "value": "5"
-                  },
-                  {
-                    "label": "Pending approvals",
-                    "value": "3"
-                  }
-                ]
-              }
-            ]
-          }
-        },
-        {
-          "id": "categories",
-          "type": "chips",
-          "hidden": false,
-          "data": {
-            "heading": "",
-            "items": [
-              "Inventory",
-              "HR & Payroll",
-              "Finance",
-              "Operations",
-              "Approvals",
-              "Reporting",
-              "Dashboards",
-              "Automation"
-            ]
-          }
-        },
-        {
-          "id": "problem",
-          "type": "cards",
-          "hidden": false,
-          "data": {
-            "number": "02",
-            "eyebrow": "The problem",
-            "heading": "Most software forces your business to adapt. We do the opposite.",
-            "body": "Many companies rely on spreadsheets, disconnected tools, manual approvals, repeated data entry, scattered files, and reports that take too long to prepare. We start by understanding your workflow first.",
-            "columns": 4,
+            "eyebrow": "What we do",
+            "heading": "Systems and technology, tailor-made for your business.",
+            "highlight": "tailor-made",
+            "body": "Every business runs differently. We design and build custom frontend and backend systems, plus the technology that connects them, so your team can work the way it really works instead of the way off-the-shelf software forces it to.",
             "items": [
               {
-                "title": "Your data lives in six places",
-                "body": "Spreadsheets, chat threads, shared folders and three different platforms that don't talk to each other."
-              },
-              {
-                "title": "The same work, typed twice",
-                "body": "Orders, requests and numbers get re-entered by hand, and every copy is a chance for a mistake."
-              },
-              {
-                "title": "Approvals disappear",
-                "body": "A request sits in someone's inbox for four days, and nobody knows where it is."
-              },
-              {
-                "title": "Reports take a day to make",
-                "body": "Collect, clean, check, format. By the time it's ready, the numbers are already old."
-              }
-            ],
-            "buttons": []
-          }
-        },
-        {
-          "id": "approach",
-          "type": "comparison",
-          "hidden": false,
-          "data": {
-            "number": "03",
-            "eyebrow": "Our approach",
-            "heading": "Like a tailor-made suit for your workflow.",
-            "body": "Every company has different departments, approval structures, roles, and reporting formats. We measure, map, design, and adjust until the system fits.",
-            "left": {
-              "title": "Off-the-rack software",
-              "subtitle": "Generic. Disconnected. Confusing."
-            },
-            "right": {
-              "title": "Tailor-made system",
-              "subtitle": "Clean. Connected. Customized."
-            },
-            "closing": "We cut, measure, adjust, and build until it fits. Every screen, input, permission, and report — customized."
-          }
-        },
-        {
-          "id": "build",
-          "type": "cards",
-          "hidden": false,
-          "data": {
-            "number": "04",
-            "eyebrow": "What we build",
-            "heading": "From frontend to backend, end to end.",
-            "body": "",
-            "columns": 3,
-            "items": [
-              {
+                "visual": "frontend",
                 "title": "Frontend systems",
-                "body": "Role-based screens for mobile and desktop, built for daily use."
+                "body": "Fast, clear screens your staff and customers actually want to open: web apps, customer portals, dashboards and admin tools.",
+                "points": [
+                  "Web apps",
+                  "Customer portals",
+                  "Admin tools",
+                  "Mobile-ready"
+                ]
               },
               {
+                "visual": "backend",
                 "title": "Backend systems",
-                "body": "Structured data, workflow rules and audit trails."
+                "body": "Secure databases, APIs, business rules and permissions that run quietly in the background and remove the manual steps.",
+                "points": [
+                  "Databases",
+                  "APIs & integrations",
+                  "Roles & permissions",
+                  "Cloud hosting"
+                ]
               },
               {
-                "title": "Dashboards & reporting",
-                "body": "Real-time KPIs, scheduled exports and executive summaries."
+                "visual": "data",
+                "title": "Dashboards & reports",
+                "body": "Live numbers your management can trust, in the format your business already uses.",
+                "points": [
+                  "Real-time KPIs",
+                  "Exports",
+                  "Approvals"
+                ]
+              },
+              {
+                "visual": "automation",
+                "title": "Automation & AI",
+                "body": "Workflows that move on their own, from orders and approvals to invoices and reports, with AI where it genuinely saves time.",
+                "points": [
+                  "Workflow automation",
+                  "AI assistants",
+                  "Notifications"
+                ]
               }
             ],
             "buttons": [
               {
-                "label": "All services",
-                "href": "/services",
-                "style": "secondary"
-              }
-            ]
-          }
-        },
-        {
-          "id": "how",
-          "type": "steps",
-          "hidden": false,
-          "data": {
-            "number": "05",
-            "eyebrow": "How we work",
-            "heading": "Four steps. No surprises.",
-            "body": "",
-            "items": [
-              {
-                "title": "Map",
-                "body": "We sit with your team and document how the work really flows today."
-              },
-              {
-                "title": "Design",
-                "body": "Screens, roles, and rules — agreed before a line of code is written."
-              },
-              {
-                "title": "Build",
-                "body": "Frontend, backend, and database, delivered in working pieces you can see."
-              },
-              {
-                "title": "Fit",
-                "body": "We adjust against real use until the system matches the business."
+                "label": "See how we work",
+                "href": "/how-we-work",
+                "style": "primary"
               }
             ]
           }
@@ -498,127 +248,146 @@
                 "style": "primary"
               },
               {
-                "label": "See our process",
-                "href": "/process",
+                "label": "See how we work",
+                "href": "/how-we-work",
                 "style": "secondary"
               }
             ],
-            "note": "No generic templates. No unnecessary complexity. Just the system your business actually needs."
+            "note": "No generic templates. No unnecessary complexity. Just the system your business actually needs.",
+            "highlight": "fits your business?"
           }
         }
       ]
     },
     {
-      "id": "services",
-      "slug": "services",
-      "title": "Services",
-      "seoTitle": "Services — getworkdone",
-      "seoDescription": "From frontend interfaces to backend logic, we build the complete system your business needs.",
+      "id": "how-we-work",
+      "slug": "how-we-work",
+      "title": "How we work",
+      "seoTitle": "How we work — getworkdone",
+      "seoDescription": "20 years in business, marketing and advertising. We listen, gather your requirements, advise the right frontend and backend, and customize everything.",
       "published": true,
       "sections": [
         {
-          "id": "services-hero",
+          "id": "how-hero",
           "type": "hero",
           "hidden": false,
           "data": {
-            "eyebrow": "Services",
-            "heading": "What we build",
-            "body": "From frontend interfaces to backend logic, we build the complete system your business needs.",
-            "buttons": [],
-            "tagline": ""
+            "eyebrow": "How we work",
+            "heading": "We know what your business needs.",
+            "highlight": "needs.",
+            "body": "Twenty years in business, marketing and advertising taught us one thing: great systems start with understanding the people who use them. We listen first, then customize everything until the result is the best it can be.",
+            "buttons": [
+              {
+                "label": "Start a Project",
+                "href": "/contact",
+                "style": "primary"
+              }
+            ],
+            "tagline": "",
+            "image": "",
+            "size": "normal",
+            "align": "center"
           }
         },
         {
-          "id": "services-stats",
+          "id": "how-stats",
           "type": "stats",
           "hidden": false,
           "data": {
             "items": [
               {
-                "label": "Service areas",
-                "value": "8"
+                "value": "20+ years",
+                "label": "In business, marketing & advertising"
               },
               {
-                "label": "Scope",
-                "value": "End to end"
+                "value": "100% custom",
+                "label": "Built around your workflow"
               },
               {
-                "label": "Templates used",
-                "value": "None"
+                "value": "One team",
+                "label": "From requirements to launch"
               }
             ]
           }
         },
         {
-          "id": "services-list",
+          "id": "how-steps",
+          "type": "steps",
+          "hidden": false,
+          "data": {
+            "number": "01",
+            "eyebrow": "The process",
+            "heading": "From your requirements to a system that fits.",
+            "highlight": "fits.",
+            "body": "",
+            "items": [
+              {
+                "title": "Listen & gather requirements",
+                "body": "We sit with you and your team to understand the goals, the daily work, the people and the pain points, and write it all down as clear requirements."
+              },
+              {
+                "title": "Advise the right setup",
+                "body": "We recommend what your frontend and backend should be: which screens, which data, which tools and hosting fit your size and budget. No over-building."
+              },
+              {
+                "title": "Design & customize",
+                "body": "Screens, roles and rules are designed around your workflow and agreed with you before we build. Everything is tailored; nothing is a template."
+              },
+              {
+                "title": "Build, launch & refine",
+                "body": "We deliver in working pieces you can try, then keep adjusting against real use until the system fits your business."
+              }
+            ]
+          }
+        },
+        {
+          "id": "how-why",
           "type": "cards",
           "hidden": false,
           "data": {
-            "number": "",
-            "eyebrow": "",
-            "heading": "Service areas",
+            "number": "02",
+            "eyebrow": "Why work with us",
+            "heading": "Professional, practical and on your side.",
+            "highlight": "on your side.",
             "body": "",
             "columns": 2,
             "items": [
               {
-                "title": "Frontend Systems",
-                "body": "Role-based screens, portals and internal apps your team actually wants to use, on mobile and desktop."
+                "title": "Professional from day one",
+                "body": "Clear scope, clear timeline and clear communication. You always know what is being built and why.",
+                "image": "",
+                "href": ""
               },
               {
-                "title": "Backend Systems",
-                "body": "Databases, APIs, workflow rules, permissions and audit trails that keep data clean and connected."
+                "title": "Business and marketing minds",
+                "body": "We have spent 20 years on the business, marketing and advertising side, so we build for results such as sales, speed and happier customers, not just features.",
+                "image": "",
+                "href": ""
               },
               {
-                "title": "Inventory Systems",
-                "body": "Stock management, product movement, warehouse tracking, low-stock alerts, purchase flows and real-time inventory reports."
+                "title": "Honest technical advice",
+                "body": "We tell you what your frontend and backend really need, and what they don't. The right tool beats the most expensive one.",
+                "image": "",
+                "href": ""
               },
               {
-                "title": "HR Systems",
-                "body": "Employee records, attendance, leave requests, onboarding, performance tracking, payroll support and internal approvals."
-              },
-              {
-                "title": "Finance Systems",
-                "body": "Expense tracking, payment approvals, invoices, budget monitoring, financial dashboards and management reports."
-              },
-              {
-                "title": "Custom Dashboards & Reports",
-                "body": "Live KPIs and reports built around the numbers your management actually looks at."
-              },
-              {
-                "title": "Workflow Automation",
-                "body": "Notifications, hand-offs and routine steps that run on their own instead of waiting on a person."
-              },
-              {
-                "title": "Custom Corporate Tools",
-                "body": "Anything specific to how your company works that off-the-shelf software doesn't cover."
+                "title": "Everything customized",
+                "body": "Your brand, your workflow, your reports. Every screen and rule is shaped to get the best outcome for your team.",
+                "image": "",
+                "href": ""
               }
             ],
             "buttons": []
           }
         },
         {
-          "id": "why-us",
-          "type": "list",
-          "hidden": false,
-          "data": {
-            "eyebrow": "Why us",
-            "heading": "Why companies work with us",
-            "items": [
-              "Tailor-made for your workflow",
-              "Frontend and backend built together",
-              "Clean dashboards and useful reports",
-              "Scalable system architecture",
-              "Real business problem-solving"
-            ]
-          }
-        },
-        {
-          "id": "services-cta",
+          "id": "how-cta",
           "type": "cta",
           "hidden": false,
           "data": {
-            "heading": "Have a workflow that needs fixing?",
-            "body": "Tell us about it and we'll show you what the system could look like.",
+            "heading": "Let's map your workflow.",
+            "highlight": "workflow.",
+            "body": "Tell us how your team works today. We'll come back with clear requirements and the right frontend and backend for you.",
             "buttons": [
               {
                 "label": "Start a Project",
@@ -632,328 +401,241 @@
       ]
     },
     {
-      "id": "process",
-      "slug": "process",
-      "title": "Process",
-      "seoTitle": "Process — getworkdone",
-      "seoDescription": "Map, design, build, fit. How we deliver custom systems.",
+      "id": "online-services",
+      "slug": "online-services",
+      "title": "Online Services",
+      "seoTitle": "Online Services — getworkdone",
+      "seoDescription": "PromptCut, PromptBuild, PromptAds, PromptLive, Podcast Lab and Branditor: online services built and run by getworkdone.",
       "published": true,
       "sections": [
         {
-          "id": "process-hero",
+          "id": "online-hero",
           "type": "hero",
           "hidden": false,
           "data": {
-            "eyebrow": "Process",
-            "heading": "Four steps. No surprises.",
-            "body": "We understand the work before we write any code, and we keep adjusting until the system fits.",
+            "eyebrow": "Online services",
+            "heading": "Tools we build and run ourselves.",
+            "highlight": "ourselves.",
+            "body": "Alongside custom systems for clients, getworkdone builds its own online services for creators, marketers and brands. Each one has its own look and its own job.",
             "buttons": [],
-            "tagline": ""
+            "tagline": "",
+            "image": "",
+            "size": "normal",
+            "align": "center"
           }
         },
         {
-          "id": "process-steps",
-          "type": "steps",
+          "id": "online-list",
+          "type": "services",
           "hidden": false,
           "data": {
             "number": "",
             "eyebrow": "",
-            "heading": "How a project runs",
+            "heading": "",
             "body": "",
             "items": [
               {
-                "title": "Map",
-                "body": "We sit with your team and document how the work really flows today."
+                "logo": "/portal-icons/promptcut.png",
+                "name": "PromptCut",
+                "kicker": "AI video editor",
+                "tagline": "Drop in your footage. Get a finished edit.",
+                "body": "PromptCut cuts, subtitles and adds B-roll, music and effects for you, then lets you fine-tune on a real timeline or just chat with the editor.",
+                "features": [
+                  "Auto edits in trending creator styles",
+                  "Auto subtitles, B-roll and music",
+                  "Timeline editing and chat with the AI editor",
+                  "Export up to 4K"
+                ],
+                "url": "https://promptcut.getworkdone.space/",
+                "buttonLabel": "Open PromptCut",
+                "image": "",
+                "mock": "editor",
+                "mockText": "",
+                "theme": {
+                  "mode": "dark",
+                  "background": "#06131a",
+                  "surface": "#0b1d26",
+                  "text": "#ecf5f8",
+                  "muted": "#8fa6b0",
+                  "accent": "#c9f23a",
+                  "accentText": "#0a1a05",
+                  "accent2": "#22c55e",
+                  "border": "#1a2e38",
+                  "fontHeading": "Plus Jakarta Sans",
+                  "fontBody": "Plus Jakarta Sans"
+                }
               },
               {
-                "title": "Design",
-                "body": "Screens, roles, and rules — agreed before a line of code is written."
+                "logo": "/portal-icons/promptbuild.png",
+                "name": "PromptBuild",
+                "kicker": "Image & video prompt builder",
+                "tagline": "Describe it in any language. Get the perfect prompt.",
+                "body": "PromptBuild turns a rough idea, in Thai or English, into a polished prompt for video, image and motion-graphic AI tools.",
+                "features": [
+                  "Video, image and motion-graphic prompts",
+                  "Pick the format, look and aspect ratio",
+                  "Works with Veo, Kling, Sora, Runway and Midjourney"
+                ],
+                "url": "https://promptbuild.getworkdone.space/",
+                "buttonLabel": "Open PromptBuild",
+                "image": "",
+                "mock": "prompt",
+                "mockText": "A girl finds a tiny dragon living in her family’s rice cooker",
+                "theme": {
+                  "mode": "light",
+                  "background": "#f4ece3",
+                  "surface": "#fbf6f0",
+                  "text": "#1d2a24",
+                  "muted": "#6b6a5f",
+                  "accent": "#173d32",
+                  "accentText": "#f4ece3",
+                  "accent2": "#f3843a",
+                  "border": "#e4d8ca",
+                  "fontHeading": "Cormorant Garamond",
+                  "fontBody": "DM Sans"
+                }
               },
               {
-                "title": "Build",
-                "body": "Frontend, backend, and database, delivered in working pieces you can see."
+                "logo": "/portal-icons/promptads.svg",
+                "name": "PromptAds",
+                "kicker": "Poster studio for ad campaigns",
+                "tagline": "From brief to ad poster in minutes.",
+                "body": "Pick a template, describe your ad and add your products and characters. PromptAds creates campaign-ready posters for promotions, product showcases and announcements.",
+                "features": [
+                  "Template library by industry",
+                  "Characters, wardrobe, locations and props",
+                  "Photorealistic or graphic styles"
+                ],
+                "url": "https://promptads.getworkdone.space/",
+                "buttonLabel": "Open PromptAds",
+                "image": "",
+                "mock": "poster",
+                "mockText": "",
+                "theme": {
+                  "mode": "light",
+                  "background": "#ffffff",
+                  "surface": "#f6f6f9",
+                  "text": "#17171d",
+                  "muted": "#6b6b78",
+                  "accent": "#5543e9",
+                  "accentText": "#ffffff",
+                  "accent2": "#ff8a3d",
+                  "border": "#e7e7ee",
+                  "fontHeading": "Manrope",
+                  "fontBody": "Manrope"
+                }
               },
               {
-                "title": "Fit",
-                "body": "We adjust against real use until the system matches the business."
+                "logo": "/portal-icons/promptlive.png",
+                "name": "PromptLive",
+                "kicker": "Live-selling practice",
+                "tagline": "Practice your live before you go live.",
+                "body": "PromptLive lets sellers rehearse live-commerce sessions, scores every run out of 100 and shows what to improve before the real broadcast.",
+                "features": [
+                  "Practice mode and real-live prep",
+                  "A score and level after every session",
+                  "Tips to sell better on camera"
+                ],
+                "url": "https://promptlive.getworkdone.space/",
+                "buttonLabel": "Open PromptLive",
+                "image": "",
+                "mock": "live",
+                "mockText": "",
+                "theme": {
+                  "mode": "light",
+                  "background": "#f6f6f8",
+                  "surface": "#ffffff",
+                  "text": "#121214",
+                  "muted": "#6c6c75",
+                  "accent": "#ff1a4e",
+                  "accentText": "#ffffff",
+                  "accent2": "#ffb020",
+                  "border": "#e6e6ea",
+                  "fontHeading": "Prompt",
+                  "fontBody": "IBM Plex Sans Thai"
+                }
+              },
+              {
+                "logo": "/portal-icons/podcastlab.png",
+                "name": "Podcast Lab",
+                "kicker": "Podcast scripts for STORYWORK",
+                "tagline": "Every episode, from idea to script.",
+                "body": "Podcast Lab is the production room behind พี่นัท STORYWORK: AI-drafted episode scripts in a proven structure, tracked from first draft to published.",
+                "features": [
+                  "AI-drafted scripts in a proven format",
+                  "Track every episode from draft to published",
+                  "Built for the พี่นัท STORYWORK channel"
+                ],
+                "url": "https://podcastlab.getworkdone.space/",
+                "buttonLabel": "Open Podcast Lab",
+                "image": "",
+                "mock": "podcast",
+                "mockText": "",
+                "theme": {
+                  "mode": "dark",
+                  "background": "#0b0b0c",
+                  "surface": "#141416",
+                  "text": "#f3f3f4",
+                  "muted": "#9a9aa2",
+                  "accent": "#e3161e",
+                  "accentText": "#ffffff",
+                  "accent2": "#ffcc33",
+                  "border": "#232326",
+                  "fontHeading": "Inter",
+                  "fontBody": "Inter"
+                }
+              },
+              {
+                "logo": "/portal-icons/branditor.svg",
+                "name": "Branditor",
+                "kicker": "Brand studio",
+                "tagline": "Your brand, organized and ready to use.",
+                "body": "Branditor keeps each brand in one place, from colors and type to logos and assets, so every piece of content stays on brand.",
+                "features": [
+                  "Brand colors, fonts and logos in one place",
+                  "A shared asset library",
+                  "On-brand content, faster"
+                ],
+                "url": "https://branditor.getworkdone.space/",
+                "buttonLabel": "Open Branditor",
+                "image": "",
+                "mock": "brand",
+                "mockText": "",
+                "theme": {
+                  "mode": "light",
+                  "background": "#ffffff",
+                  "surface": "#f7f7f7",
+                  "text": "#141415",
+                  "muted": "#6d6d72",
+                  "accent": "#fa5825",
+                  "accentText": "#ffffff",
+                  "accent2": "#141415",
+                  "border": "#e8e8ea",
+                  "fontHeading": "Inter",
+                  "fontBody": "Inter"
+                }
               }
             ]
           }
         },
         {
-          "id": "process-cta",
+          "id": "online-cta",
           "type": "cta",
           "hidden": false,
           "data": {
-            "heading": "Let's map your workflow.",
-            "body": "",
+            "heading": "Need a tool like these for your business?",
+            "highlight": "your business?",
+            "body": "We build custom systems the same way we build our own services.",
             "buttons": [
               {
                 "label": "Start a Project",
                 "href": "/contact",
                 "style": "primary"
-              }
-            ],
-            "note": ""
-          }
-        }
-      ]
-    },
-    {
-      "id": "systems",
-      "slug": "systems",
-      "title": "Systems",
-      "seoTitle": "Systems — getworkdone",
-      "seoDescription": "Systems for every department.",
-      "published": true,
-      "sections": [
-        {
-          "id": "systems-hero",
-          "type": "hero",
-          "hidden": false,
-          "data": {
-            "eyebrow": "Systems",
-            "heading": "Systems for every department",
-            "body": "Pick only the modules that fit. Each one is designed around your roles, rules and reports.",
-            "buttons": [],
-            "tagline": ""
-          }
-        },
-        {
-          "id": "systems-stats",
-          "type": "stats",
-          "hidden": false,
-          "data": {
-            "items": [
-              {
-                "label": "Modules",
-                "value": "12"
               },
               {
-                "label": "Departments",
-                "value": "5"
-              },
-              {
-                "label": "You pick",
-                "value": "Only what fits"
-              }
-            ]
-          }
-        },
-        {
-          "id": "systems-modules",
-          "type": "filterGrid",
-          "hidden": false,
-          "data": {
-            "heading": "",
-            "allLabel": "All",
-            "linkLabel": "View details →",
-            "items": [
-              {
-                "title": "Inventory Management",
-                "category": "Operations",
-                "body": "Stock levels, movements, locations and reorder alerts.",
-                "href": "/contact"
-              },
-              {
-                "title": "HR Management",
-                "category": "People",
-                "body": "Employee records, leave, attendance and onboarding.",
-                "href": "/contact"
-              },
-              {
-                "title": "Finance Dashboard",
-                "category": "Finance",
-                "body": "Cash, spend and budget at a glance.",
-                "href": "/contact"
-              },
-              {
-                "title": "Approval Workflow",
-                "category": "Operations",
-                "body": "Requests that route themselves and never get lost.",
-                "href": "/contact"
-              },
-              {
-                "title": "Procurement System",
-                "category": "Operations",
-                "body": "Purchase requests, quotes, POs and receiving.",
-                "href": "/contact"
-              },
-              {
-                "title": "CRM System",
-                "category": "Sales",
-                "body": "Leads, deals and customer history in one place.",
-                "href": "/contact"
-              },
-              {
-                "title": "Sales Tracking",
-                "category": "Sales",
-                "body": "Targets, pipeline and performance by rep.",
-                "href": "/contact"
-              },
-              {
-                "title": "Document Management",
-                "category": "Operations",
-                "body": "Versioned files with review and approval.",
-                "href": "/contact"
-              },
-              {
-                "title": "Operations Dashboard",
-                "category": "Reports",
-                "body": "The day's work and exceptions, live.",
-                "href": "/contact"
-              },
-              {
-                "title": "Staff Portal",
-                "category": "People",
-                "body": "Self-service for requests, payslips and announcements.",
-                "href": "/contact"
-              },
-              {
-                "title": "Customer Portal",
-                "category": "Sales",
-                "body": "Orders, status and documents for your customers.",
-                "href": "/contact"
-              },
-              {
-                "title": "Executive Reporting",
-                "category": "Reports",
-                "body": "Scheduled summaries for management.",
-                "href": "/contact"
-              }
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "id": "project-gallery",
-      "slug": "project-gallery",
-      "title": "Work",
-      "seoTitle": "Project Gallery — getworkdone",
-      "seoDescription": "Selected systems we have designed and built.",
-      "published": true,
-      "sections": [
-        {
-          "id": "gallery-hero",
-          "type": "hero",
-          "hidden": false,
-          "data": {
-            "eyebrow": "Project Gallery",
-            "heading": "Selected work",
-            "body": "A look at systems we've designed and built. Add projects from the admin dashboard.",
-            "buttons": [],
-            "tagline": ""
-          }
-        },
-        {
-          "id": "gallery",
-          "type": "gallery",
-          "hidden": false,
-          "data": {
-            "heading": "",
-            "items": [
-              {
-                "title": "Warehouse operations system",
-                "tag": "Inventory",
-                "body": "Order, pick, pack and ship in one flow, with live stock.",
-                "image": "",
-                "href": ""
-              },
-              {
-                "title": "HR & leave portal",
-                "tag": "HR",
-                "body": "Leave requests and approvals from mobile, feeding payroll.",
-                "image": "",
-                "href": ""
-              },
-              {
-                "title": "Finance approvals dashboard",
-                "tag": "Finance",
-                "body": "Expense and payment approvals with a full audit trail.",
-                "image": "",
-                "href": ""
-              }
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "id": "about",
-      "slug": "about",
-      "title": "About",
-      "seoTitle": "About — getworkdone",
-      "seoDescription": "We turn messy operations into clean systems.",
-      "published": true,
-      "sections": [
-        {
-          "id": "about-hero",
-          "type": "hero",
-          "hidden": false,
-          "data": {
-            "eyebrow": "About",
-            "heading": "We turn messy operations into clean systems.",
-            "body": "",
-            "buttons": [],
-            "tagline": ""
-          }
-        },
-        {
-          "id": "about-stats",
-          "type": "stats",
-          "hidden": false,
-          "data": {
-            "items": [
-              {
-                "label": "Founded",
-                "value": "2026"
-              },
-              {
-                "label": "Based in",
-                "value": "Thailand"
-              },
-              {
-                "label": "Focus",
-                "value": "Custom systems"
-              }
-            ]
-          }
-        },
-        {
-          "id": "about-mission",
-          "type": "text",
-          "hidden": false,
-          "data": {
-            "eyebrow": "Mission",
-            "heading": "Why getworkdone exists",
-            "body": "getworkdone exists to help companies replace scattered tools, manual tasks, and unclear workflows with custom digital systems that fit the way they actually work.\n\nWe combine business understanding, UX/UI design, frontend and backend development, database structure, automation, and workflow strategy — so the system works for the people using it every day.",
-            "image": ""
-          }
-        },
-        {
-          "id": "about-founder",
-          "type": "text",
-          "hidden": false,
-          "data": {
-            "eyebrow": "Founder",
-            "heading": "Natt",
-            "body": "Founder of getworkdone.",
-            "image": ""
-          }
-        },
-        {
-          "id": "about-cta",
-          "type": "cta",
-          "hidden": false,
-          "data": {
-            "heading": "Let's map your workflow.",
-            "body": "",
-            "buttons": [
-              {
-                "label": "Start a Project",
-                "href": "/contact",
-                "style": "primary"
+                "label": "How we work",
+                "href": "/how-we-work",
+                "style": "secondary"
               }
             ],
             "note": ""
@@ -966,7 +648,7 @@
       "slug": "download",
       "title": "Download",
       "seoTitle": "Downloads · getworkdone",
-      "seoDescription": "Free apps from getworkdone: SVR screen and voice recorder, and TEXTIN voice typing in Thai and English.",
+      "seoDescription": "Free apps from getworkdone: SVR, TEXTIN, WebCam, BlackHole Timer and Takeditor. Sign in with Gmail to download.",
       "published": true,
       "sections": [
         {
@@ -976,8 +658,11 @@
           "data": {
             "eyebrow": "Downloads",
             "heading": "Apps from getworkdone",
-            "body": "Free tools we build for creators and teams. Private, and they run on your own computer.",
-            "buttons": []
+            "body": "Free tools we build for creators and teams. Open an app and sign in with your Gmail to download it.",
+            "buttons": [],
+            "highlight": "getworkdone",
+            "size": "normal",
+            "align": "center"
           }
         },
         {
@@ -1012,9 +697,166 @@
                 "buttonLabel": "Get TEXTIN",
                 "href": "https://getworkdone.space/textindownload",
                 "badge": "Free"
+              },
+              {
+                "icon": "",
+                "name": "WebCam",
+                "body": "Webcam app from getworkdone.",
+                "platforms": [],
+                "buttonLabel": "Get WebCam",
+                "href": "/webcamdownload",
+                "badge": "Free"
+              },
+              {
+                "icon": "",
+                "name": "BlackHole Timer",
+                "body": "Timer app from getworkdone.",
+                "platforms": [],
+                "buttonLabel": "Get BlackHole Timer",
+                "href": "/blackholetimerdownload",
+                "badge": "Free"
+              },
+              {
+                "icon": "/portal-icons/takeditor.png",
+                "name": "Takeditor",
+                "body": "Desktop app from getworkdone.",
+                "platforms": [],
+                "buttonLabel": "Get Takeditor",
+                "href": "/takeditordownload",
+                "badge": "Free"
               }
             ],
-            "note": "More products are on the way."
+            "note": "Every download needs a quick Google (Gmail) sign-in, so we can email you when a new version is out."
+          }
+        }
+      ]
+    },
+    {
+      "id": "about",
+      "slug": "about",
+      "title": "About us",
+      "seoTitle": "About us — getworkdone",
+      "seoDescription": "We turn messy operations into clean systems.",
+      "published": true,
+      "sections": [
+        {
+          "id": "about-hero",
+          "type": "hero",
+          "hidden": false,
+          "data": {
+            "eyebrow": "About us",
+            "heading": "We turn messy operations into clean systems.",
+            "highlight": "clean systems.",
+            "body": "getworkdone is a custom systems studio from Thailand, backed by 20 years in business, marketing and advertising.",
+            "buttons": [],
+            "tagline": "",
+            "image": "",
+            "size": "normal",
+            "align": "center"
+          }
+        },
+        {
+          "id": "about-stats",
+          "type": "stats",
+          "hidden": false,
+          "data": {
+            "items": [
+              {
+                "value": "20+ years",
+                "label": "Business, marketing & advertising"
+              },
+              {
+                "value": "Thailand",
+                "label": "Based in"
+              },
+              {
+                "value": "2026",
+                "label": "Studio founded"
+              },
+              {
+                "value": "6 services",
+                "label": "Online services we run"
+              }
+            ]
+          }
+        },
+        {
+          "id": "about-story",
+          "type": "text",
+          "hidden": false,
+          "data": {
+            "eyebrow": "Our story",
+            "heading": "Why getworkdone exists",
+            "body": "getworkdone was founded by Natt after 20 years on the business side: marketing, advertising and brand work for companies of every size. Again and again the same problem showed up. Good teams were slowed down by spreadsheets, disconnected tools and manual steps.\n\ngetworkdone exists to fix that. We design and build custom frontend and backend systems that fit the way each company actually works. We also build and run our own online services, PromptCut, PromptBuild, PromptAds, PromptLive, Podcast Lab and Branditor, putting the same thinking to work for creators and marketers.",
+            "image": ""
+          }
+        },
+        {
+          "id": "about-values",
+          "type": "cards",
+          "hidden": false,
+          "data": {
+            "number": "",
+            "eyebrow": "What we believe",
+            "heading": "How we think about every project.",
+            "highlight": "every project.",
+            "body": "",
+            "columns": 3,
+            "items": [
+              {
+                "title": "Fit beats features",
+                "body": "A system your team actually uses is worth more than one with every feature. We build around your real workflow.",
+                "image": "",
+                "href": ""
+              },
+              {
+                "title": "Business first",
+                "body": "Technology is the tool, not the goal. Every decision starts from sales, speed, cost and the people doing the work.",
+                "image": "",
+                "href": ""
+              },
+              {
+                "title": "Clear and honest",
+                "body": "Plain language, clear scope and honest advice on what your frontend and backend need, and what they don't.",
+                "image": "",
+                "href": ""
+              }
+            ],
+            "buttons": []
+          }
+        },
+        {
+          "id": "about-founder",
+          "type": "text",
+          "hidden": false,
+          "data": {
+            "eyebrow": "Founder",
+            "heading": "Natt",
+            "body": "Creative and marketing professional with 20 years in business, marketing and advertising. Natt leads every getworkdone project personally, from the first requirements meeting to launch, and builds the studio’s own online services.",
+            "image": ""
+          }
+        },
+        {
+          "id": "about-cta",
+          "type": "cta",
+          "hidden": false,
+          "data": {
+            "heading": "Let's build something that fits.",
+            "highlight": "fits.",
+            "body": "",
+            "buttons": [
+              {
+                "label": "Start a Project",
+                "href": "/contact",
+                "style": "primary"
+              },
+              {
+                "label": "See our online services",
+                "href": "/online-services",
+                "style": "secondary"
+              }
+            ],
+            "note": ""
           }
         }
       ]
@@ -1040,6 +882,102 @@
             "formEnabled": true,
             "submitLabel": "Send",
             "successMessage": "Thanks — we got your message and will be in touch shortly."
+          }
+        }
+      ]
+    },
+    {
+      "id": "webcamdownload",
+      "slug": "webcamdownload",
+      "title": "WebCam download",
+      "seoTitle": "Download WebCam · getworkdone",
+      "seoDescription": "Download WebCam from getworkdone. Sign in with Gmail to get it.",
+      "published": true,
+      "sections": [
+        {
+          "id": "webcam-download",
+          "type": "appDownload",
+          "hidden": false,
+          "data": {
+            "appId": "webcam",
+            "icon": "",
+            "name": "WebCam",
+            "heading": "Get WebCam.",
+            "highlight": "WebCam.",
+            "body": "Webcam app from getworkdone.",
+            "features": [],
+            "badge": "Free",
+            "version": "",
+            "platforms": [],
+            "files": [],
+            "comingSoon": "WebCam is almost ready. We’ll email you the download link as soon as it is.",
+            "gateTitle": "Sign in to download",
+            "gateText": "Sign in with your Google account (Gmail) to get the download.",
+            "googleClientId": "62268510807-scem6benbk9ge1prk335knqd38488hsn.apps.googleusercontent.com"
+          }
+        }
+      ]
+    },
+    {
+      "id": "blackholetimerdownload",
+      "slug": "blackholetimerdownload",
+      "title": "BlackHole Timer download",
+      "seoTitle": "Download BlackHole Timer · getworkdone",
+      "seoDescription": "Download BlackHole Timer from getworkdone. Sign in with Gmail to get it.",
+      "published": true,
+      "sections": [
+        {
+          "id": "blackhole-timer-download",
+          "type": "appDownload",
+          "hidden": false,
+          "data": {
+            "appId": "blackhole-timer",
+            "icon": "",
+            "name": "BlackHole Timer",
+            "heading": "Get BlackHole Timer.",
+            "highlight": "BlackHole Timer.",
+            "body": "Timer app from getworkdone.",
+            "features": [],
+            "badge": "Free",
+            "version": "",
+            "platforms": [],
+            "files": [],
+            "comingSoon": "BlackHole Timer is almost ready. We’ll email you the download link as soon as it is.",
+            "gateTitle": "Sign in to download",
+            "gateText": "Sign in with your Google account (Gmail) to get the download.",
+            "googleClientId": "62268510807-scem6benbk9ge1prk335knqd38488hsn.apps.googleusercontent.com"
+          }
+        }
+      ]
+    },
+    {
+      "id": "takeditordownload",
+      "slug": "takeditordownload",
+      "title": "Takeditor download",
+      "seoTitle": "Download Takeditor · getworkdone",
+      "seoDescription": "Download Takeditor from getworkdone. Sign in with Gmail to get it.",
+      "published": true,
+      "sections": [
+        {
+          "id": "takeditor-download",
+          "type": "appDownload",
+          "hidden": false,
+          "data": {
+            "appId": "takeditor",
+            "icon": "/portal-icons/takeditor.png",
+            "name": "Takeditor",
+            "heading": "Get Takeditor.",
+            "highlight": "Takeditor.",
+            "body": "Desktop app from getworkdone.",
+            "features": [],
+            "badge": "Free",
+            "version": "",
+            "platforms": [],
+            "files": [],
+            "comingSoon": "Takeditor is almost ready. We’ll email you the download link as soon as it is.",
+            "gateTitle": "Sign in to download",
+            "gateText": "Sign in with your Google account (Gmail) to get the download.",
+            "googleClientId": "62268510807-scem6benbk9ge1prk335knqd38488hsn.apps.googleusercontent.com"
           }
         }
       ]

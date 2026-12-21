@@ -10,6 +10,70 @@
 
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+  // Scroll progress line under the header
+  const bar = document.querySelector('.progress i');
+  if (bar) {
+    const upd = () => {
+      const max = document.documentElement.scrollHeight - innerHeight;
+      bar.style.width = `${max > 0 ? Math.min(100, (scrollY / max) * 100) : 0}%`;
+    };
+    addEventListener('scroll', upd, { passive: true }); upd();
+  }
+
+  // "Scroll" cue in the big hero jumps to the next section
+  document.querySelectorAll('.scroll-cue').forEach((a) => a.addEventListener('click', (e) => {
+    e.preventDefault();
+    const next = a.closest('section')?.nextElementSibling;
+    if (next) next.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
+  }));
+
+  // Fade sections in as they scroll into view
+  if ('IntersectionObserver' in window && !reduce) {
+    const io = new IntersectionObserver((es) => es.forEach((en) => { if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); } }), { rootMargin: '0px 0px -8% 0px' });
+    document.querySelectorAll('main > section:not(:first-child) > .wrap').forEach((el) => { el.classList.add('reveal'); io.observe(el); });
+  }
+
+  // App download pages: sign in with Google, then show the download buttons
+  document.querySelectorAll('[data-gate]').forEach((gate) => {
+    const $ = (s) => gate.querySelector(s);
+    const show = (step) => gate.querySelectorAll('[data-step]').forEach((el) => { el.hidden = el.dataset.step !== step; });
+    const err = (m) => { const e = $('[data-err]'); e.textContent = m; e.hidden = !m; };
+    const app = gate.dataset.app;
+    const key = `gwd-dl-${app}`;
+    async function unlock(credential) {
+      err('');
+      try {
+        const res = await fetch('/api/download-auth', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ app, credential }) });
+        const out = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(out.error || 'Sign-in did not work. Please try again.');
+        try { sessionStorage.setItem(key, credential); } catch {}
+        gate.querySelectorAll('[data-hi]').forEach((el) => { el.textContent = `Hi ${out.name || out.email}!`; });
+        if (out.files && out.files.length) {
+          const box = $('[data-files]');
+          box.replaceChildren(...out.files.map((f) => {
+            const a = document.createElement('a');
+            a.className = 'btn btn-primary'; a.href = f.url; a.rel = 'noopener';
+            a.textContent = f.label || 'Download';
+            return a;
+          }));
+          show('files');
+        } else show('wait');
+      } catch (e) { err(e.message); show('signin'); }
+    }
+    let saved = null;
+    try { saved = sessionStorage.getItem(key); } catch {}
+    if (saved) unlock(saved);
+    const client = gate.dataset.client;
+    const start = () => {
+      if (!window.google || !google.accounts || !google.accounts.id) return false;
+      if (!client) { err('Google sign-in is not set up for this page yet.'); return true; }
+      google.accounts.id.initialize({ client_id: client, callback: (r) => unlock(r.credential), ux_mode: 'popup' });
+      google.accounts.id.renderButton($('[data-gbtn]'), { theme: 'filled_black', size: 'large', shape: 'pill', text: 'continue_with', width: 300 });
+      return true;
+    };
+    if (!start()) { let n = 0; const t = setInterval(() => { if (start() || ++n > 40) clearInterval(t); }, 250); }
+  });
+
   // Tabs with an animated step-by-step flow
   document.querySelectorAll('[data-tabs]').forEach((root) => {
     const tabs = [...root.querySelectorAll('[data-tab]')];
