@@ -710,8 +710,11 @@
               {
                 "icon": "/portal-icons/takeditor.png",
                 "name": "Takeditor",
-                "body": "Desktop app from getworkdone.",
-                "platforms": [],
+                "body": "Template video editor for Windows & Mac. Record webcam and voice-over straight onto the timeline.",
+                "platforms": [
+                  "Windows",
+                  "Mac"
+                ],
                 "buttonLabel": "Get Takeditor",
                 "href": "/takeditordownload",
                 "badge": "Free"
@@ -914,7 +917,7 @@
       "slug": "takeditordownload",
       "title": "Takeditor download",
       "seoTitle": "Download Takeditor · getworkdone",
-      "seoDescription": "Download Takeditor from getworkdone. Sign in with Gmail to get it.",
+      "seoDescription": "Download Takeditor, the template video editor for Windows & Mac. Sign in with Gmail to get it.",
       "published": true,
       "sections": [
         {
@@ -927,11 +930,14 @@
             "name": "Takeditor",
             "heading": "Get Takeditor.",
             "highlight": "Takeditor.",
-            "body": "Desktop app from getworkdone.",
+            "body": "Template video editor for Windows & Mac. Record webcam and voice-over straight onto the timeline.",
             "features": [],
             "badge": "Free",
             "version": "",
-            "platforms": [],
+            "platforms": [
+              "Windows",
+              "Mac"
+            ],
             "files": [],
             "comingSoon": "Takeditor is almost ready. We’ll email you the download link as soon as it is.",
             "gateTitle": "Sign in to download",
