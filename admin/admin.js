@@ -962,7 +962,8 @@ function vAdvanced() {
 const PORTAL_GROUPS = ['Website', 'AI creator tools', 'Production & content', 'Desktop apps', 'Other'];
 const SERVICE_FIELDS = [
   { key: 'name', label: 'Name', kind: 'text' },
-  { key: 'code', label: 'Badge letters (1–3)', kind: 'text' },
+  { key: 'icon', label: 'Logo (the app’s own icon)', kind: 'image', help: 'Square image works best. Leave blank to show the badge letters instead.' },
+  { key: 'code', label: 'Badge letters (1–3, used when there is no logo)', kind: 'text' },
   { key: 'color', label: 'Badge color', kind: 'color' },
   { key: 'group', label: 'Group', kind: 'select', options: PORTAL_GROUPS },
   { key: 'description', label: 'What it is / what you manage there', kind: 'text', wide: true },
@@ -976,6 +977,16 @@ const SERVICE_FIELDS = [
 const safeHref = (u) => (/^https?:\/\//i.test(u || '') || /^#\//.test(u || '') ? u : null);
 const isExternal = (u) => /^https?:\/\//i.test(u || '');
 const hostOf = (u) => { try { return new URL(u).host; } catch { return ''; } };
+const badgeColor = (s) => (/^#[0-9a-f]{3,8}$/i.test(s.color || '') ? s.color : '#64748b');
+// The service's logo if it has one, else colored letters.
+function serviceBadge(s, cls = 'svc-badge') {
+  const icon = s.icon && (/^\/(?!\/)/.test(s.icon) || /^https:\/\//i.test(s.icon)) ? resolveImg(s.icon) : '';
+  const letters = (s.code || s.name.slice(0, 2)).slice(0, 3);
+  if (!icon) return h('span', { class: cls, style: `--c:${badgeColor(s)}` }, cls === 'svc-badge' ? letters : '');
+  const img = h('img', { class: `${cls} has-img`, src: icon, alt: '', loading: 'lazy', decoding: 'async' });
+  img.addEventListener('error', () => img.replaceWith(h('span', { class: cls, style: `--c:${badgeColor(s)}` }, cls === 'svc-badge' ? letters : '')), { once: true });
+  return img;
+}
 const portal = () => {
   if (!S.content.portal || typeof S.content.portal !== 'object') S.content.portal = { intro: '', services: [] };
   if (!Array.isArray(S.content.portal.services)) S.content.portal.services = [];
@@ -984,7 +995,8 @@ const portal = () => {
 const services = () => portal().services.filter((s) => s && s.name);
 const serviceById = (id) => services().find((s) => s.id === id);
 // The address whose health we check: the admin page if it is external, else the app.
-const probeUrl = (s) => (isExternal(s.adminUrl) ? s.adminUrl : isExternal(s.appUrl) ? s.appUrl : '');
+const ownHost = (u) => /(^|\.)getworkdone\.space$/i.test(hostOf(u));
+const probeUrl = (s) => [s.adminUrl, s.appUrl].find((u) => isExternal(u) && ownHost(u)) || '';
 
 S.status = new Map(); // url -> { status, ms, error }
 S.statusAt = null;
@@ -1008,7 +1020,7 @@ function checkStatus(force = false) {
 function statusInfo(s) {
   const u = probeUrl(s);
   if (s.adminUrl && !isExternal(s.adminUrl)) return { cls: 'ok', text: 'Built in' };
-  if (!u) return { cls: '', text: 'No address' };
+  if (!u) return null;
   const r = S.status.get(u);
   if (!r) return { cls: '', text: S.statusAt ? 'Not checked' : 'Checking…' };
   const c = r.status;
@@ -1035,15 +1047,15 @@ function serviceTile(s) {
   const main = safeHref(s.adminUrl) || safeHref(s.appUrl);
   return h('div', { class: 'svc', 'data-q': `${s.name} ${s.description} ${s.group} ${hostOf(s.adminUrl)} ${hostOf(s.appUrl)}`.toLowerCase() },
     h('a', { class: 'svc-main', href: main || null, target: main && isExternal(main) ? '_blank' : null, rel: main && isExternal(main) ? 'noopener' : null },
-      h('span', { class: 'svc-badge', style: `--c:${/^#[0-9a-f]{3,8}$/i.test(s.color || '') ? s.color : '#64748b'}` }, (s.code || s.name.slice(0, 2)).slice(0, 3)),
+      serviceBadge(s),
       h('span', { class: 'svc-txt' },
         h('b', {}, s.name),
         h('span', { class: 'muted' }, s.description || ''),
         h('span', { class: 'svc-host' }, hostOf(s.adminUrl) || hostOf(s.appUrl) || (s.adminUrl && !isExternal(s.adminUrl) ? 'this dashboard' : '')))),
     h('div', { class: 'svc-foot' },
-      h('span', { class: `dot ${st.cls}`, title: st.title || null }, st.text),
+      st ? h('span', { class: `dot ${st.cls}`, title: st.title || null }, st.text) : null,
       s.signIn ? h('span', { class: 'muted small' }, `Sign in: ${s.signIn}`) : null,
-      !s.adminUrl ? h('span', { class: 'tag warn' }, 'No admin page yet') : null,
+      !s.adminUrl && probeUrl(s) ? h('span', { class: 'tag warn' }, 'No admin page yet') : null,
       s.note ? h('span', { class: 'muted small' }, s.note) : null),
     h('div', { class: 'svc-actions' }, serviceLinks(s)));
 }
@@ -1118,7 +1130,7 @@ function drawServiceNav() {
     if (!href) return null;
     const ext = isExternal(href);
     return h('a', { href, target: ext ? '_blank' : null, rel: ext ? 'noopener' : null, class: a === 'app' && decodeURIComponent(b) === s.id ? 'on' : null },
-      h('i', { class: 'svc-mini', style: `--c:${s.color || '#64748b'}` }), s.name, ext ? h('span', { class: 'ext' }, '↗') : null);
+      serviceBadge(s, 'svc-mini'), s.name, ext ? h('span', { class: 'ext' }, '↗') : null);
   }).filter(Boolean));
 }
 
