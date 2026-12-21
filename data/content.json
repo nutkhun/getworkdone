@@ -648,7 +648,7 @@
       "slug": "download",
       "title": "Download",
       "seoTitle": "Downloads · getworkdone",
-      "seoDescription": "Free apps from getworkdone: SVR, TEXTIN, WebCam, BlackHole Timer and Takeditor. Sign in with Gmail to download.",
+      "seoDescription": "Free apps from getworkdone: SVR, TEXTIN, BlackHole Timer and Takeditor. Sign in with Gmail to download.",
       "published": true,
       "sections": [
         {
@@ -696,15 +696,6 @@
                 ],
                 "buttonLabel": "Get TEXTIN",
                 "href": "https://getworkdone.space/textindownload",
-                "badge": "Free"
-              },
-              {
-                "icon": "",
-                "name": "WebCam",
-                "body": "Webcam app from getworkdone.",
-                "platforms": [],
-                "buttonLabel": "Get WebCam",
-                "href": "/webcamdownload",
                 "badge": "Free"
               },
               {
@@ -882,38 +873,6 @@
             "formEnabled": true,
             "submitLabel": "Send",
             "successMessage": "Thanks — we got your message and will be in touch shortly."
-          }
-        }
-      ]
-    },
-    {
-      "id": "webcamdownload",
-      "slug": "webcamdownload",
-      "title": "WebCam download",
-      "seoTitle": "Download WebCam · getworkdone",
-      "seoDescription": "Download WebCam from getworkdone. Sign in with Gmail to get it.",
-      "published": true,
-      "sections": [
-        {
-          "id": "webcam-download",
-          "type": "appDownload",
-          "hidden": false,
-          "data": {
-            "appId": "webcam",
-            "icon": "",
-            "name": "WebCam",
-            "heading": "Get WebCam.",
-            "highlight": "WebCam.",
-            "body": "Webcam app from getworkdone.",
-            "features": [],
-            "badge": "Free",
-            "version": "",
-            "platforms": [],
-            "files": [],
-            "comingSoon": "WebCam is almost ready. We’ll email you the download link as soon as it is.",
-            "gateTitle": "Sign in to download",
-            "gateText": "Sign in with your Google account (Gmail) to get the download.",
-            "googleClientId": "62268510807-scem6benbk9ge1prk335knqd38488hsn.apps.googleusercontent.com"
           }
         }
       ]
