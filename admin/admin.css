@@ -226,7 +226,7 @@ input:focus,textarea:focus,select:focus{outline:2px solid color-mix(in srgb,var(
 .side-nav .side-edit:hover{color:#fff}
 .svc-nav{display:flex;flex-direction:column;gap:1px}
 .svc-nav .ext{margin-left:auto;opacity:.45;font-size:12px}
-.svc-mini{width:8px!important;height:8px;border-radius:3px;background:var(--c);opacity:1!important;margin:0 5px}
+
 .portal-bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:22px}
 .portal-bar .tag{text-decoration:none}
 .svc-search{font:inherit;flex:1;min-width:200px;max-width:360px;padding:8px 12px;border-radius:8px;border:1px solid var(--border-2);background:var(--panel);color:var(--text)}
@@ -248,3 +248,6 @@ input:focus,textarea:focus,select:focus{outline:2px solid color-mix(in srgb,var(
 .dot.ok{color:var(--ok)}.dot.ok::before{background:var(--ok)}
 .dot.warn{color:var(--warn)}.dot.warn::before{background:var(--warn)}
 .dot.bad{color:var(--danger)}.dot.bad::before{background:var(--danger)}
+img.svc-badge{object-fit:cover;background:var(--panel-2);box-shadow:0 0 0 1px var(--border)}
+.svc-nav .svc-mini{flex:none;display:inline-block;width:18px;height:18px;margin:0;border-radius:5px;background:var(--c)}
+.svc-nav img.svc-mini{object-fit:cover;background:#fff1}
