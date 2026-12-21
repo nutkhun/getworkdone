@@ -683,7 +683,7 @@
                   "Windows 10 & 11"
                 ],
                 "buttonLabel": "Get SVR",
-                "href": "https://getworkdone.space/svrdownload",
+                "href": "https://legacy.getworkdone.space/svrdownload",
                 "badge": "Free"
               },
               {
@@ -695,7 +695,7 @@
                   "Mac (Apple chip)"
                 ],
                 "buttonLabel": "Get TEXTIN",
-                "href": "https://getworkdone.space/textindownload",
+                "href": "https://legacy.getworkdone.space/textindownload",
                 "badge": "Free"
               },
               {
@@ -1080,7 +1080,7 @@
         "id": "podcastlab",
         "name": "Podcast Lab",
         "icon": "/portal-icons/podcastlab.png",
-        "adminUrl": "https://getworkdone.space/podcastlab",
+        "adminUrl": "https://legacy.getworkdone.space/podcastlab",
         "appUrl": "https://podcastlab.getworkdone.space/",
         "embedUrl": "",
         "signIn": "4-digit code",
@@ -1108,8 +1108,8 @@
         "id": "svr",
         "name": "SVR",
         "icon": "/portal-icons/svr.webp",
-        "adminUrl": "https://getworkdone.space/admin/downloads",
-        "appUrl": "https://getworkdone.space/svrdownload",
+        "adminUrl": "https://legacy.getworkdone.space/admin/downloads",
+        "appUrl": "https://legacy.getworkdone.space/svrdownload",
         "embedUrl": "",
         "signIn": "4-digit code",
         "note": "",
@@ -1122,8 +1122,8 @@
         "id": "textin",
         "name": "TEXTIN",
         "icon": "/portal-icons/textin.webp",
-        "adminUrl": "https://getworkdone.space/admin/textin",
-        "appUrl": "https://getworkdone.space/textindownload",
+        "adminUrl": "https://legacy.getworkdone.space/admin/textin",
+        "appUrl": "https://legacy.getworkdone.space/textindownload",
         "embedUrl": "",
         "signIn": "4-digit code",
         "note": "",
