@@ -32,6 +32,15 @@ fs.mkdirSync(path.join(OUT, 'admin/lib'), { recursive: true });
 for (const f of ['render.js', 'schemas.js']) fs.copyFileSync(path.join(ROOT, 'lib', f), path.join(OUT, 'admin/lib', f));
 fs.writeFileSync(path.join(OUT, 'admin/config.js'), `window.GWD_CONFIG = ${JSON.stringify(cfg)};\n`);
 
+// Which addresses run the Pages Functions. Besides this site's own /api/*, the old app addresses are
+// listed so functions/_middleware.js can pass them through to the old getworkdone Worker.
+fs.writeFileSync(path.join(OUT, '_routes.json'), JSON.stringify({
+  version: 1,
+  include: ['/api/*', '/svrdownload', '/svrdownload/*', '/textindownload', '/textindownload/*', '/textin/*', '/svr/*', '/download/*',
+    '/admin/downloads', '/admin/downloads/*', '/admin/textin', '/admin/textin/*', '/podcastlab', '/podcastlab/*', '/podcast', '/podcast/*', '/podcast-icons/*'],
+  exclude: ['/download/', '/download/index.html'],
+}, null, 2));
+
 // Cloudflare Pages headers
 fs.writeFileSync(path.join(OUT, '_headers'), `/*
   X-Content-Type-Options: nosniff
