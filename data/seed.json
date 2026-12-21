@@ -51,6 +51,10 @@
       {
         "label": "About",
         "href": "/about"
+      },
+      {
+        "label": "Download",
+        "href": "/download"
       }
     ],
     "cta": {
@@ -79,6 +83,10 @@
           {
             "label": "Project Gallery",
             "href": "/project-gallery"
+          },
+          {
+            "label": "Download",
+            "href": "/download"
           }
         ]
       },
@@ -954,6 +962,64 @@
       ]
     },
     {
+      "id": "download",
+      "slug": "download",
+      "title": "Download",
+      "seoTitle": "Downloads · getworkdone",
+      "seoDescription": "Free apps from getworkdone: SVR screen and voice recorder, and TEXTIN voice typing in Thai and English.",
+      "published": true,
+      "sections": [
+        {
+          "id": "download-hero",
+          "type": "hero",
+          "hidden": false,
+          "data": {
+            "eyebrow": "Downloads",
+            "heading": "Apps from getworkdone",
+            "body": "Free tools we build for creators and teams. Private, and they run on your own computer.",
+            "buttons": []
+          }
+        },
+        {
+          "id": "download-apps",
+          "type": "downloads",
+          "hidden": false,
+          "data": {
+            "number": "",
+            "eyebrow": "",
+            "heading": "",
+            "body": "",
+            "items": [
+              {
+                "icon": "/apps/svr.png",
+                "name": "SVR — Screen and Voice Recorder",
+                "body": "Record your screen with real-time voice-over, or studio-grade voice only. Free, private, saved on your PC.",
+                "platforms": [
+                  "Windows 10 & 11"
+                ],
+                "buttonLabel": "Get SVR",
+                "href": "https://getworkdone.space/svrdownload",
+                "badge": "Free"
+              },
+              {
+                "icon": "/apps/textin.png",
+                "name": "TEXTIN — voice typing in Thai + English",
+                "body": "Hold a key, speak Thai or English, and it types into any app. Free, offline, private.",
+                "platforms": [
+                  "Windows 10 & 11",
+                  "Mac (Apple chip)"
+                ],
+                "buttonLabel": "Get TEXTIN",
+                "href": "https://getworkdone.space/textindownload",
+                "badge": "Free"
+              }
+            ],
+            "note": "More products are on the way."
+          }
+        }
+      ]
+    },
+    {
       "id": "contact",
       "slug": "contact",
       "title": "Start a Project",
@@ -1105,7 +1171,7 @@
         "name": "SVR",
         "icon": "/portal-icons/svr.webp",
         "adminUrl": "https://getworkdone.space/admin/downloads",
-        "appUrl": "",
+        "appUrl": "https://getworkdone.space/svrdownload",
         "embedUrl": "",
         "signIn": "4-digit code",
         "note": "",
@@ -1119,7 +1185,7 @@
         "name": "TEXTIN",
         "icon": "/portal-icons/textin.webp",
         "adminUrl": "https://getworkdone.space/admin/textin",
-        "appUrl": "",
+        "appUrl": "https://getworkdone.space/textindownload",
         "embedUrl": "",
         "signIn": "4-digit code",
         "note": "",

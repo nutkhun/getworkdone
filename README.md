@@ -36,7 +36,7 @@ The steps below describe the alternative: Cloudflare's own Git integration. Skip
    - Redeploy so the binding takes effect.
 3. **Domain:** in the Pages project, go to **Custom domains → Set up a domain** and enter `getworkdone.space`. If the old site still holds the domain, remove it from the old project first. Cloudflare updates the DNS record for you.
 
-   ⚠️ **Before you move the domain:** the current getworkdone.space app also serves the SVR admin (`/admin/downloads`), the TEXTIN admin (`/admin/textin`), Podcast Lab (`/podcastlab`) and an `/api/content` endpoint. Once the domain points at this project, those addresses stop working. Give the old app its own subdomain first (for example `apps.getworkdone.space`), then update those three services in **Admin → Edit services**. Check whether the SVR or TEXTIN desktop apps call getworkdone.space directly, for example for updates or downloads.
+   ⚠️ **Before you move the domain:** the current getworkdone.space app also serves the SVR admin (`/admin/downloads`), the TEXTIN admin (`/admin/textin`), Podcast Lab (`/podcastlab`), the SVR and TEXTIN download pages with Google sign-in (`/svrdownload`, `/textindownload`, `/download/assets/*`, `/textin/*`) and an `/api/content` endpoint. The new **Download** page links to those two download pages. Once the domain points at this project, those addresses stop working. Give the old app its own subdomain first (for example `apps.getworkdone.space`), then update those three services in **Admin → Edit services**. Check whether the SVR or TEXTIN desktop apps call getworkdone.space directly, for example for updates or downloads.
 
 ## Admin portal (all services)
 

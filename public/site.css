@@ -169,3 +169,20 @@ section .grid+.btns{margin-top:32px}
 @media (max-width:820px){.foot-grid{grid-template-columns:1fr 1fr}.foot-brand{grid-column:1/-1}}
 
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+
+/* downloads */
+.dl-list{display:flex;flex-direction:column;gap:14px;max-width:880px}
+.dl-item{display:flex;align-items:center;gap:22px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:22px 24px;transition:border-color .15s}
+.dl-item:hover{border-color:color-mix(in srgb,var(--accent) 55%,var(--border))}
+.dl-icon{flex:none;width:72px;height:72px;border-radius:18px;object-fit:cover;background:#0b1118}
+.dl-icon-blank{display:grid;place-items:center;font:700 1.2rem var(--font-h);color:var(--accent-text);background:var(--accent)}
+.dl-info{flex:1;min-width:0}
+.dl-info h3{margin:0 0 6px;font-size:1.2rem;display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.dl-info p{color:var(--muted);margin:0;line-height:1.55}
+.dl-badge{font:600 .7rem var(--font-b,inherit);letter-spacing:.08em;text-transform:uppercase;color:var(--accent);border:1px solid color-mix(in srgb,var(--accent) 45%,transparent);border-radius:999px;padding:2px 9px}
+.dl-platforms{list-style:none;display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 0;padding:0}
+.dl-platforms li{font-size:.78rem;padding:4px 11px;border-radius:999px;border:1px solid var(--border);color:var(--muted)}
+.dl-btn{flex:none}
+.dl-note{color:var(--muted);margin-top:26px;font-size:.92rem}
+@media (max-width:640px){.dl-item{flex-direction:column;align-items:flex-start;padding:20px}.dl-btn{width:100%}}
+.hero+.dl-tight{border-top:0;padding-top:8px}
