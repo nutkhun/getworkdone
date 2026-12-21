@@ -36,7 +36,13 @@ The steps below describe the alternative: Cloudflare's own Git integration. Skip
    - Redeploy so the binding takes effect.
 3. **Domain:** in the Pages project, go to **Custom domains → Set up a domain** and enter `getworkdone.space`. If the old site still holds the domain, remove it from the old project first. Cloudflare updates the DNS record for you.
 
-   ⚠️ **Before you move the domain:** the current getworkdone.space app also serves the SVR admin (`/admin/downloads`), the TEXTIN admin (`/admin/textin`), Podcast Lab (`/podcastlab`), the SVR and TEXTIN download pages with Google sign-in (`/svrdownload`, `/textindownload`, `/download/assets/*`, `/textin/*`) and an `/api/content` endpoint. The new **Download** page links to those two download pages. Once the domain points at this project, those addresses stop working. Give the old app its own subdomain first (for example `apps.getworkdone.space`), then update those three services in **Admin → Edit services**. Check whether the SVR or TEXTIN desktop apps call getworkdone.space directly, for example for updates or downloads.
+   **Paths still served by the previous app:** the SVR and TEXTIN download pages with Google sign-in, the SVR and TEXTIN admins, and Podcast Lab still live in the previous getworkdone.space app, which is a separate Worker. `functions/_middleware.js` passes those paths through to that app at `LEGACY_ORIGIN` (default `https://legacy.getworkdone.space`), so they keep working at the same addresses after the domain moves. The list of paths is in `lib/cf/legacy-paths.json`, and the build writes `dist/_routes.json` so Functions run only for `/api/*` and those paths.
+
+   Order of the move:
+   1. Give the previous Worker the extra custom domain `legacy.getworkdone.space`.
+   2. Check `https://getworkdone.pages.dev/svrdownload`, `/admin/downloads` and `/podcastlab`.
+   3. Move `getworkdone.space` and `www.getworkdone.space` from the previous Worker to this Pages project, and add a redirect rule from www to the root domain.
+   4. To roll back, put the domains back on the previous Worker.
 
 ## Admin portal (all services)
 

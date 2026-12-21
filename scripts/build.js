@@ -33,6 +33,10 @@ for (const f of ['render.js', 'schemas.js']) fs.copyFileSync(path.join(ROOT, 'li
 fs.writeFileSync(path.join(OUT, 'admin/config.js'), `window.GWD_CONFIG = ${JSON.stringify(cfg)};\n`);
 
 // Cloudflare Pages headers
+// Run Functions only for the API and the previous app's paths; everything else is static.
+const legacyPaths = require('../lib/cf/legacy-paths.json');
+fs.writeFileSync(path.join(OUT, '_routes.json'), JSON.stringify({ version: 1, include: ['/api/*', ...legacyPaths.flatMap((p) => [p, `${p}/*`])], exclude: [] }, null, 2));
+
 fs.writeFileSync(path.join(OUT, '_headers'), `/*
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
