@@ -648,7 +648,7 @@
       "slug": "download",
       "title": "Download",
       "seoTitle": "Downloads · getworkdone",
-      "seoDescription": "Free apps from getworkdone: SVR, TEXTIN, WebCam, BlackHole Timer and Takeditor. Sign in with Gmail to download.",
+      "seoDescription": "Free apps from getworkdone: SVR, TEXTIN, BlackHole Timer and Takeditor. Sign in with Gmail to download.",
       "published": true,
       "sections": [
         {
@@ -700,15 +700,6 @@
               },
               {
                 "icon": "",
-                "name": "WebCam",
-                "body": "Webcam app from getworkdone.",
-                "platforms": [],
-                "buttonLabel": "Get WebCam",
-                "href": "/webcamdownload",
-                "badge": "Free"
-              },
-              {
-                "icon": "",
                 "name": "BlackHole Timer",
                 "body": "Timer app from getworkdone.",
                 "platforms": [],
@@ -719,8 +710,11 @@
               {
                 "icon": "/portal-icons/takeditor.png",
                 "name": "Takeditor",
-                "body": "Desktop app from getworkdone.",
-                "platforms": [],
+                "body": "Template video editor for Windows & Mac. Record webcam and voice-over straight onto the timeline.",
+                "platforms": [
+                  "Windows",
+                  "Mac"
+                ],
                 "buttonLabel": "Get Takeditor",
                 "href": "/takeditordownload",
                 "badge": "Free"
@@ -887,38 +881,6 @@
       ]
     },
     {
-      "id": "webcamdownload",
-      "slug": "webcamdownload",
-      "title": "WebCam download",
-      "seoTitle": "Download WebCam · getworkdone",
-      "seoDescription": "Download WebCam from getworkdone. Sign in with Gmail to get it.",
-      "published": true,
-      "sections": [
-        {
-          "id": "webcam-download",
-          "type": "appDownload",
-          "hidden": false,
-          "data": {
-            "appId": "webcam",
-            "icon": "",
-            "name": "WebCam",
-            "heading": "Get WebCam.",
-            "highlight": "WebCam.",
-            "body": "Webcam app from getworkdone.",
-            "features": [],
-            "badge": "Free",
-            "version": "",
-            "platforms": [],
-            "files": [],
-            "comingSoon": "WebCam is almost ready. We’ll email you the download link as soon as it is.",
-            "gateTitle": "Sign in to download",
-            "gateText": "Sign in with your Google account (Gmail) to get the download.",
-            "googleClientId": "62268510807-scem6benbk9ge1prk335knqd38488hsn.apps.googleusercontent.com"
-          }
-        }
-      ]
-    },
-    {
       "id": "blackholetimerdownload",
       "slug": "blackholetimerdownload",
       "title": "BlackHole Timer download",
@@ -955,7 +917,7 @@
       "slug": "takeditordownload",
       "title": "Takeditor download",
       "seoTitle": "Download Takeditor · getworkdone",
-      "seoDescription": "Download Takeditor from getworkdone. Sign in with Gmail to get it.",
+      "seoDescription": "Download Takeditor, the template video editor for Windows & Mac. Sign in with Gmail to get it.",
       "published": true,
       "sections": [
         {
@@ -968,11 +930,14 @@
             "name": "Takeditor",
             "heading": "Get Takeditor.",
             "highlight": "Takeditor.",
-            "body": "Desktop app from getworkdone.",
+            "body": "Template video editor for Windows & Mac. Record webcam and voice-over straight onto the timeline.",
             "features": [],
             "badge": "Free",
             "version": "",
-            "platforms": [],
+            "platforms": [
+              "Windows",
+              "Mac"
+            ],
             "files": [],
             "comingSoon": "Takeditor is almost ready. We’ll email you the download link as soon as it is.",
             "gateTitle": "Sign in to download",
