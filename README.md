@@ -29,6 +29,17 @@ There are no servers or databases to run, and everything fits in GitHub's and Cl
    - Redeploy so the binding takes effect.
 3. **Domain:** in the Pages project, go to **Custom domains → Set up a domain** and enter `getworkdone.space`. If the old site still holds the domain, remove it from the old project first. Cloudflare updates the DNS record for you.
 
+   ⚠️ **Before you move the domain:** the current getworkdone.space app also serves the SVR admin (`/admin/downloads`), the TEXTIN admin (`/admin/textin`), Podcast Lab (`/podcastlab`) and an `/api/content` endpoint. Once the domain points at this project, those addresses stop working. Give the old app its own subdomain first (for example `apps.getworkdone.space`), then update those three services in **Admin → Edit services**. Check whether the SVR or TEXTIN desktop apps call getworkdone.space directly, for example for updates or downloads.
+
+## Admin portal (all services)
+
+`/admin/` opens on **All services**, a page with one tile for each Getworkdone service: the website, PromptCut, PromptBuild, PromptLive, PromptAds, Branditor, Podcast Lab, Content, SVR and TEXTIN.
+
+- **Open admin ↗** opens that service's own admin in a new tab. Each service keeps its own sign-in, such as a 4-digit code or an owner account.
+- **Open here** shows the service inside the dashboard. It only works for services that allow being shown in a frame (currently PromptBuild).
+- Each tile shows whether the service is online. `functions/api/status.js` checks every address from Cloudflare when the portal opens or when you click **Check status**. Only `*.getworkdone.space` addresses are checked; add other hosts with the `STATUS_HOSTS` environment variable, as a comma-separated list.
+- **Edit services** lets you add, remove, reorder or re-link services. The list is saved in `data/content.json` under `portal`, and changes go through Publish → pull request, like any other edit.
+
 ## Signing in to the admin
 
 Admins are the people with **write access** to the GitHub repo. Each admin creates their own fine-grained token:
@@ -71,5 +82,5 @@ The contact form and Inbox use Cloudflare Functions and KV. To run those locally
 - `data/content.json`: all site content. `data/seed.json`: the original content, used by "Reset to original".
 - `lib/render.js`: HTML for each section type. `lib/schemas.js`: the fields the admin shows for each type. Both run in Node (the build) and in the browser (admin previews).
 - `admin/`: the dashboard (plain JS, no framework or build step).
-- `functions/api/`: Cloudflare Pages Functions (`contact`, `messages`). `lib/cf/shared.mjs`: their shared helpers.
+- `functions/api/`: Cloudflare Pages Functions (`contact`, `messages`, `status`). `lib/cf/shared.mjs`: their shared helpers.
 - `scripts/build.js`: renders every page to `dist/` and copies the admin.

@@ -978,5 +978,146 @@
         }
       ]
     }
-  ]
+  ],
+  "portal": {
+    "intro": "Every Getworkdone service in one place. Open a service to manage it — each one keeps its own sign-in.",
+    "groups": [
+      "Website",
+      "AI creator tools",
+      "Production & content",
+      "Desktop apps"
+    ],
+    "services": [
+      {
+        "adminUrl": "#/site",
+        "appUrl": "https://getworkdone.space/",
+        "embedUrl": "",
+        "signIn": "This dashboard",
+        "note": "",
+        "id": "site",
+        "name": "getworkdone website",
+        "code": "G",
+        "color": "#29a4ff",
+        "group": "Website",
+        "description": "Pages, menu, footer, brand, SEO and contact inbox"
+      },
+      {
+        "adminUrl": "https://promptcut.getworkdone.space/admin",
+        "appUrl": "https://promptcut.getworkdone.space/",
+        "embedUrl": "",
+        "signIn": "4-digit code",
+        "note": "",
+        "id": "promptcut",
+        "name": "PromptCut",
+        "code": "PC",
+        "color": "#7c5cff",
+        "group": "AI creator tools",
+        "description": "AI video editing"
+      },
+      {
+        "adminUrl": "https://promptbuild.getworkdone.space/admin",
+        "appUrl": "https://promptbuild.getworkdone.space/",
+        "embedUrl": "https://promptbuild.getworkdone.space/admin?embed=1",
+        "signIn": "Owner account",
+        "note": "",
+        "id": "promptbuild",
+        "name": "PromptBuild",
+        "code": "PB",
+        "color": "#f59e0b",
+        "group": "AI creator tools",
+        "description": "Image & video prompt builder — users, models and costs"
+      },
+      {
+        "adminUrl": "https://promptlive.getworkdone.space/admin",
+        "appUrl": "https://promptlive.getworkdone.space/",
+        "embedUrl": "",
+        "signIn": "4-digit code",
+        "note": "",
+        "id": "promptlive",
+        "name": "PromptLive",
+        "code": "PL",
+        "color": "#ef4444",
+        "group": "AI creator tools",
+        "description": "Live prompts, members and payments"
+      },
+      {
+        "adminUrl": "https://promptads.getworkdone.space/admin",
+        "appUrl": "https://promptads.getworkdone.space/",
+        "embedUrl": "",
+        "signIn": "",
+        "note": "",
+        "id": "promptads",
+        "name": "PromptAds",
+        "code": "PA",
+        "color": "#ec4899",
+        "group": "AI creator tools",
+        "description": "Poster studio for ad campaigns"
+      },
+      {
+        "adminUrl": "",
+        "appUrl": "https://branditor.getworkdone.space/",
+        "embedUrl": "",
+        "signIn": "",
+        "note": "",
+        "id": "branditor",
+        "name": "Branditor",
+        "code": "BR",
+        "color": "#10b981",
+        "group": "AI creator tools",
+        "description": "Brand studio"
+      },
+      {
+        "adminUrl": "https://getworkdone.space/podcastlab",
+        "appUrl": "https://podcastlab.getworkdone.space/",
+        "embedUrl": "",
+        "signIn": "4-digit code",
+        "note": "",
+        "id": "podcastlab",
+        "name": "Podcast Lab",
+        "code": "PD",
+        "color": "#a855f7",
+        "group": "Production & content",
+        "description": "Episodes and scripts for STORYWORK"
+      },
+      {
+        "adminUrl": "",
+        "appUrl": "https://content.getworkdone.space/",
+        "embedUrl": "",
+        "signIn": "",
+        "note": "",
+        "id": "content",
+        "name": "Content",
+        "code": "CT",
+        "color": "#14b8a6",
+        "group": "Production & content",
+        "description": "Content post management for Storywork"
+      },
+      {
+        "adminUrl": "https://getworkdone.space/admin/downloads",
+        "appUrl": "",
+        "embedUrl": "",
+        "signIn": "4-digit code",
+        "note": "",
+        "id": "svr",
+        "name": "SVR",
+        "code": "SVR",
+        "color": "#3b82f6",
+        "group": "Desktop apps",
+        "description": "Screen & Voice Recorder — users, versions, releases"
+      },
+      {
+        "adminUrl": "https://getworkdone.space/admin/textin",
+        "appUrl": "",
+        "embedUrl": "",
+        "signIn": "4-digit code",
+        "note": "",
+        "id": "textin",
+        "name": "TEXTIN",
+        "code": "TX",
+        "color": "#06b6d4",
+        "group": "Desktop apps",
+        "description": "Voice typing app — users, versions, releases"
+      }
+    ]
+  }
 }
