@@ -17,7 +17,10 @@ export async function onRequest(context) {
   const body = hasBody ? await request.clone().arrayBuffer() : undefined;
 
   const res = await next();
-  if (res.status !== 404) return res;
+  // Pages answers 404 to a GET for something it does not have, but 405 to a POST (or PUT, DELETE...).
+  // Both mean this site does not own the address, so pass both through. Otherwise app sign-in calls never reach the old Worker.
+  const notOurs = res.status === 404 || (hasBody && res.status === 405);
+  if (!notOurs) return res;
 
   const headers = new Headers(request.headers);
   headers.set('X-Forwarded-Host', url.host);
