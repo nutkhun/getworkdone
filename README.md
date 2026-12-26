@@ -40,7 +40,7 @@ The steps below describe the alternative: Cloudflare's own Git integration. Skip
 
 ## Admin portal (all services)
 
-`/admin/` opens on **All services**, a page with one tile for each Getworkdone service: the website, PromptCut, PromptBuild, PromptLive, PromptAds, Branditor, Podcast Lab, Content, SVR, TEXTIN and TakeEditor. Each tile shows the app's own logo; the logos are in `public/portal-icons/`, copied from each app's site or repo. Change one in **Edit services → Logo**.
+`/admin/` opens on **All services**, a page with one tile for each Getworkdone service: the website, PromptCut, PromptBuild, PromptLive, PromptAds, Branditor, Podcast Lab, Content, SVR, TEXTIN, TakeEditor and Mover. Each tile shows the app's own logo; the logos are in `public/portal-icons/`, copied from each app's site or repo. Change one in **Edit services → Logo**.
 
 - **Open admin ↗** opens that service's own admin in a new tab. Each service keeps its own sign-in, such as a 4-digit code or an owner account.
 - **Open here** shows the service inside the dashboard. It only works for services that allow being shown in a frame (currently PromptBuild).

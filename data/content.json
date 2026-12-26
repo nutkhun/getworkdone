@@ -1110,6 +1110,20 @@
         "embedUrl": "",
         "signIn": "",
         "note": "Desktop app (no web admin). App link opens the GitHub repo."
+      },
+      {
+        "id": "mover",
+        "name": "Mover",
+        "icon": "/portal-icons/mover.png",
+        "adminUrl": "https://mover.getworkdone.space/admin",
+        "appUrl": "https://mover.getworkdone.space/",
+        "embedUrl": "",
+        "signIn": "Google account (owner)",
+        "note": "",
+        "code": "MV",
+        "color": "#ffb31a",
+        "group": "Desktop apps",
+        "description": "Send big files between devices and groups — users, usage and stats"
       }
     ]
   }
