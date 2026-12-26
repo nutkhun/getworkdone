@@ -1118,7 +1118,7 @@
         "adminUrl": "https://mover.getworkdone.space/admin",
         "appUrl": "https://mover.getworkdone.space/",
         "embedUrl": "",
-        "signIn": "Google account (owner)",
+        "signIn": "Password",
         "note": "",
         "code": "MV",
         "color": "#ffb31a",
