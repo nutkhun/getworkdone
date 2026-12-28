@@ -32,19 +32,25 @@ export async function onRequestPost({ request, env }) {
   let b;
   try { b = await request.json(); } catch { return json({ error: 'Invalid request' }, 400); }
   const app = String(b.app || '').slice(0, 60);
-  const credential = String(b.credential || '');
   const cfg = appConfig(app);
   if (!cfg) return json({ error: 'Unknown app.' }, 404);
-  if (!credential || credential.length > 4096) return json({ error: 'Please sign in with Google.' }, 400);
+  const { status, ...r } = await signIn({ request, env, app, cfg, credential: String(b.credential || '') });
+  return json(r, status);
+}
+
+// Also used by the SVR and TEXTIN pages (lib/cf/hosted-signin.mjs). Answers { status, ok, ... } or { status, error }.
+export async function signIn({ request, env, app, cfg, credential }) {
+  const no = (error, status) => ({ status, error });
+  if (!credential || credential.length > 4096) return no('Please sign in with Google.', 400);
 
   // Google checks the token's signature and expiry for us.
   const res = await fetch(`https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(credential)}`);
-  if (!res.ok) return json({ error: 'Your Google sign-in has expired. Please sign in again.' }, 401);
+  if (!res.ok) return no('Your Google sign-in has expired. Please sign in again.', 401);
   const t = await res.json();
   const clientId = cfg.googleClientId || env.GOOGLE_CLIENT_ID || '';
-  if (!clientId || t.aud !== clientId) return json({ error: 'This sign-in is not valid for this page.' }, 401);
-  if (!['accounts.google.com', 'https://accounts.google.com'].includes(t.iss)) return json({ error: 'This sign-in is not valid for this page.' }, 401);
-  if (String(t.email_verified) !== 'true' || !t.email) return json({ error: 'Please use a Google account with a verified email.' }, 401);
+  if (!clientId || t.aud !== clientId) return no('This sign-in is not valid for this page.', 401);
+  if (!['accounts.google.com', 'https://accounts.google.com'].includes(t.iss)) return no('This sign-in is not valid for this page.', 401);
+  if (String(t.email_verified) !== 'true' || !t.email) return no('Please use a Google account with a verified email.', 401);
 
   const files = (cfg.files || []).filter((f) => f && f.url)
     .map((f) => ({ label: f.label || 'Download', url: new URL(f.url, request.url).href, os: f.os || '', size: f.size || '' }));
@@ -70,5 +76,5 @@ export async function onRequestPost({ request, env }) {
     } catch { /* full for today */ }
   }
 
-  return json({ ok: true, name, email: t.email, files, emailed });
+  return { status: 200, ok: true, name, email: t.email, files, emailed };
 }
