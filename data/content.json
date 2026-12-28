@@ -648,7 +648,7 @@
       "slug": "download",
       "title": "Download",
       "seoTitle": "Downloads · getworkdone",
-      "seoDescription": "Free apps from getworkdone: SVR, TEXTIN, BlackHole Timer and Takeditor. Sign in with Gmail to download.",
+      "seoDescription": "Free apps from getworkdone: SVR, TEXTIN, BlackHole Timer, Takeditor and Mover. Sign in with Gmail to download.",
       "published": true,
       "sections": [
         {
@@ -718,9 +718,21 @@
                 "buttonLabel": "Get Takeditor",
                 "href": "/takeditordownload",
                 "badge": "Free"
+              },
+              {
+                "icon": "/portal-icons/mover.png",
+                "name": "Mover",
+                "body": "Send files between your phone, tablet and computer. No sign-in needed to download.",
+                "platforms": [
+                  "Windows",
+                  "Android"
+                ],
+                "buttonLabel": "Get Mover",
+                "href": "https://mover.getworkdone.space/get",
+                "badge": "Free"
               }
             ],
-            "note": "Sign in with your Google account (Gmail) and the download starts right away. We email you the link too, and tell you when a new version is out."
+            "note": "For most apps, sign in with your Google account (Gmail) and the download starts right away. We email you the link too, and tell you when a new version is out."
           }
         }
       ]
