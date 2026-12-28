@@ -1,0 +1,19 @@
+# Settings of the Cloudflare Pages project. With this file here, bindings are changed in it and not in the dashboard.
+name = "getworkdone"
+pages_build_output_dir = "dist"
+compatibility_date = "2026-11-30"
+
+# contact-form messages and download sign-ins
+[[kv_namespaces]]
+binding = "MESSAGES"
+id = "b55ece55daad416c8ca17f8a04c3a295"
+
+# the installers, served at /files/<app>/<file>
+[[r2_buckets]]
+binding = "DOWNLOADS"
+bucket_name = "getworkdone-downloads"
+
+# sends the download emails (workers/download-mail)
+[[services]]
+binding = "MAILER"
+service = "getworkdone-download-mail"

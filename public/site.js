@@ -33,14 +33,16 @@
     document.querySelectorAll('main > section:not(:first-child) > .wrap').forEach((el) => { el.classList.add('reveal'); io.observe(el); });
   }
 
-  // App download pages: sign in with Google, then show the download buttons
+  // App download pages: sign in with Google, then this device's file downloads at once; the others have a button
+  const device = /Android/i.test(navigator.userAgent) ? 'android' : /Windows NT/.test(navigator.userAgent) ? 'win'
+    : /Macintosh/.test(navigator.userAgent) && !navigator.maxTouchPoints ? 'mac' : '';
   document.querySelectorAll('[data-gate]').forEach((gate) => {
     const $ = (s) => gate.querySelector(s);
     const show = (step) => gate.querySelectorAll('[data-step]').forEach((el) => { el.hidden = el.dataset.step !== step; });
     const err = (m) => { const e = $('[data-err]'); e.textContent = m; e.hidden = !m; };
     const app = gate.dataset.app;
     const key = `gwd-dl-${app}`;
-    async function unlock(credential) {
+    async function unlock(credential, again) {
       err('');
       try {
         const res = await fetch('/api/download-auth', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ app, credential }) });
@@ -53,16 +55,23 @@
           box.replaceChildren(...out.files.map((f) => {
             const a = document.createElement('a');
             a.className = 'btn btn-primary'; a.href = f.url; a.rel = 'noopener';
-            a.textContent = f.label || 'Download';
+            a.textContent = (f.label || 'Download') + (f.size ? ` · ${f.size}` : '');
             return a;
           }));
+          const n = out.files.findIndex((f) => f.os && f.os === device);
+          $('[data-started]').textContent = n < 0 ? 'Choose your download:' : again ? 'Ready to download:' : 'Your download is starting. If it doesn’t, use the button:';
+          if (n > 0) box.prepend(box.children[n]);
+          const m = $('[data-mailed]');
+          m.textContent = out.emailed ? `We also emailed the link to ${out.email}.` : 'We couldn’t email you the link just now. You can download it here.';
+          m.hidden = false;
           show('files');
+          if (n >= 0 && !again) box.firstElementChild.click();
         } else show('wait');
-      } catch (e) { err(e.message); show('signin'); }
+      } catch (e) { if (again) { try { sessionStorage.removeItem(key); } catch {} } else err(e.message); show('signin'); }
     }
     let saved = null;
     try { saved = sessionStorage.getItem(key); } catch {}
-    if (saved) unlock(saved);
+    if (saved) unlock(saved, true);
     const client = gate.dataset.client;
     const start = () => {
       if (!window.google || !google.accounts || !google.accounts.id) return false;

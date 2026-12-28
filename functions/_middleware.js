@@ -7,6 +7,25 @@ const LEGACY_ORIGIN = 'https://getworkdone.cvwow.workers.dev';
 // Old marketing pages that were removed on purpose: never bring them back from the old Worker.
 const REMOVED = [/^\/(services|process|systems|project-gallery)(\/|$)/];
 
+// SVR and TEXTIN: after the sign-in the download starts by itself (public/dl-now.js). SVR's page said to open the email
+// first; TEXTIN's still says so, until its installers are uploaded in its admin (then add it to NO_EMAIL_FIRST).
+const DOWNLOAD_PAGE = /^\/(svr|textin)download\/?$/;
+const NO_EMAIL_FIRST = ['svr'];
+const WORDS = [
+  ['Your download link arrives in your Gmail', 'Downloads right after you sign in. We email you the link too'],
+  ['ลิงก์ดาวน์โหลดส่งตรงเข้า Gmail ของคุณ', 'ล็อกอินแล้วโหลดได้ทันที และเราส่งลิงก์เข้า Gmail ให้ด้วย'],
+  ['<span class="l-en">Open the email</span>', '<span class="l-en">It downloads right away</span>'],
+  ['<span class="l-th">เปิดอีเมล</span>', '<span class="l-th">ดาวน์โหลดทันที</span>'],
+];
+async function downloadPage(res, app) {
+  let html = await res.text();
+  if (NO_EMAIL_FIRST.includes(app)) for (const [was, now] of WORDS) html = html.replaceAll(was, now);
+  html = html.replace('</body>', '<script src="/dl-now.js"></script></body>');
+  const headers = new Headers(res.headers);
+  for (const h of ['content-length', 'content-encoding', 'etag']) headers.delete(h);
+  return new Response(html, { status: res.status, headers });
+}
+
 export async function onRequest(context) {
   const { request, next, env } = context;
   const url = new URL(request.url);
@@ -30,6 +49,9 @@ export async function onRequest(context) {
   });
   // If the old Worker has nothing either, show this site's own 404 page.
   if (upstream.status === 404 && request.method === 'GET' && (request.headers.get('accept') || '').includes('text/html')) return res;
+
+  const app = (url.pathname.match(DOWNLOAD_PAGE) || [])[1];
+  if (app && request.method === 'GET' && upstream.status === 200 && (upstream.headers.get('content-type') || '').includes('text/html')) return downloadPage(upstream, app);
 
   const out = new Response(upstream.body, upstream);
   // Keep redirects on this address rather than the workers.dev one.

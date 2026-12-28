@@ -38,6 +38,14 @@ The steps below describe the alternative: Cloudflare's own Git integration. Skip
 
    ⚠️ **Before you move the domain:** the current getworkdone.space app also serves the SVR admin (`/admin/downloads`), the TEXTIN admin (`/admin/textin`), Podcast Lab (`/podcastlab`), the SVR and TEXTIN download pages with Google sign-in (`/svrdownload`, `/textindownload`, `/download/assets/*`, `/textin/*`) and an `/api/content` endpoint. The new **Download** page links to those two download pages. Once the domain points at this project, those addresses stop working. Give the old app its own subdomain first (for example `apps.getworkdone.space`), then update those three services in **Admin → Edit services**. Check whether the SVR or TEXTIN desktop apps call getworkdone.space directly, for example for updates or downloads.
 
+## App downloads
+
+Signing in on an app's download page starts that device's file at once, and emails the links too (once a day per person and version).
+- **Takeditor and other pages with an "App download" section:** the files are in the Cloudflare R2 bucket `getworkdone-downloads` and are served at `/files/<app>/<file>`. For a new version, upload the file under a new name (`npx wrangler r2 object put getworkdone-downloads/takeditor/<file> --file <file> --remote`; larger than 300 MB needs a multipart upload), then change the links and the version in the section.
+- **SVR and TEXTIN:** their pages and files are in the old Worker; upload new versions in `/admin/downloads` and `/admin/textin`. `public/dl-now.js` starts the download there.
+- The email is sent by the Worker in `workers/download-mail`, which has no public address.
+- `node test/downloads-test.mjs` checks all this.
+
 ## Admin portal (all services)
 
 `/admin/` opens on **All services**, a page with one tile for each Getworkdone service: the website, PromptCut, PromptBuild, PromptLive, PromptAds, Branditor, Podcast Lab, Content, SVR, TEXTIN, TakeEditor and Mover. Each tile shows the app's own logo; the logos are in `public/portal-icons/`, copied from each app's site or repo. Change one in **Edit services → Logo**.
