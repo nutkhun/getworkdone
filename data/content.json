@@ -710,17 +710,17 @@
               {
                 "icon": "/portal-icons/takeditor.png",
                 "name": "Takeditor",
-                "body": "Template video editor for Windows & Mac. Record webcam and voice-over straight onto the timeline.",
+                "body": "Template video editor for Windows, with a phone app for Android. Record webcam, phone cameras and voice-over straight onto the timeline.",
                 "platforms": [
                   "Windows",
-                  "Mac"
+                  "Android phone app"
                 ],
                 "buttonLabel": "Get Takeditor",
                 "href": "/takeditordownload",
                 "badge": "Free"
               }
             ],
-            "note": "Every download needs a quick Google (Gmail) sign-in, so we can email you when a new version is out."
+            "note": "Sign in with your Google account (Gmail) and the download starts right away. We email you the link too, and tell you when a new version is out."
           }
         }
       ]
@@ -917,7 +917,7 @@
       "slug": "takeditordownload",
       "title": "Takeditor download",
       "seoTitle": "Download Takeditor · getworkdone",
-      "seoDescription": "Download Takeditor, the template video editor for Windows & Mac. Sign in with Gmail to get it.",
+      "seoDescription": "Download Takeditor, the template video editor for Windows, with a phone app for Android. Free.",
       "published": true,
       "sections": [
         {
@@ -930,19 +930,33 @@
             "name": "Takeditor",
             "heading": "Get Takeditor.",
             "highlight": "Takeditor.",
-            "body": "Template video editor for Windows & Mac. Record webcam and voice-over straight onto the timeline.",
+            "body": "Template video editor for Windows, with a phone app for Android. Record webcam, phone cameras and voice-over straight onto the timeline.",
             "features": [],
             "badge": "Free",
-            "version": "",
+            "version": "7",
             "platforms": [
               "Windows",
-              "Mac"
+              "Android phone app"
             ],
-            "files": [],
+            "files": [
+              {
+                "label": "Download for Windows",
+                "url": "/files/takeditor/Takeditor-V7.exe",
+                "os": "win",
+                "size": "191 MB"
+              },
+              {
+                "label": "Phone app for Android",
+                "url": "/files/takeditor/Takeditor-Phone-7.0.0.apk",
+                "os": "android",
+                "size": "0.3 MB"
+              }
+            ],
             "comingSoon": "Takeditor is almost ready. We’ll email you the download link as soon as it is.",
             "gateTitle": "Sign in to download",
-            "gateText": "Sign in with your Google account (Gmail) to get the download.",
-            "googleClientId": "62268510807-scem6benbk9ge1prk335knqd38488hsn.apps.googleusercontent.com"
+            "gateText": "Sign in with your Google account (Gmail). The download starts right away, and we email you the link too.",
+            "googleClientId": "62268510807-scem6benbk9ge1prk335knqd38488hsn.apps.googleusercontent.com",
+            "installHelp": "Windows warning? Click More info → Run anyway. Android: allow your browser to install apps when it asks."
           }
         }
       ]

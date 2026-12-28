@@ -1,0 +1,11 @@
+{
+  "name": "getworkdone-download-mail",
+  "main": "index.js",
+  "compatibility_date": "2026-11-30",
+  // No public address: only the website calls it, through its MAILER binding.
+  "workers_dev": false,
+  "preview_urls": false,
+  "send_email": [{ "name": "EMAIL", "allowed_sender_addresses": ["hello@getworkdone.space"] }],
+  "vars": { "MAIL_FROM": "hello@getworkdone.space" },
+  "observability": { "enabled": true }
+}

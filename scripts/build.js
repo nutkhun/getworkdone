@@ -36,7 +36,7 @@ fs.writeFileSync(path.join(OUT, 'admin/config.js'), `window.GWD_CONFIG = ${JSON.
 // listed so functions/_middleware.js can pass them through to the old getworkdone Worker.
 fs.writeFileSync(path.join(OUT, '_routes.json'), JSON.stringify({
   version: 1,
-  include: ['/api/*', '/svrdownload', '/svrdownload/*', '/textindownload', '/textindownload/*', '/textin/*', '/svr/*', '/download/*',
+  include: ['/api/*', '/files/*', '/svrdownload', '/svrdownload/*', '/textindownload', '/textindownload/*', '/textin/*', '/svr/*', '/download/*',
     '/admin/downloads', '/admin/downloads/*', '/admin/textin', '/admin/textin/*', '/podcastlab', '/podcastlab/*', '/podcast', '/podcast/*', '/podcast-icons/*'],
   exclude: ['/download/', '/download/index.html'],
 }, null, 2));
