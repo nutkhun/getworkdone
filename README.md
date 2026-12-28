@@ -42,7 +42,7 @@ The steps below describe the alternative: Cloudflare's own Git integration. Skip
 
 Signing in on an app's download page starts that device's file at once, and emails the links too (once a day per person and version).
 - **Takeditor and other pages with an "App download" section:** the files are in the Cloudflare R2 bucket `getworkdone-downloads` and are served at `/files/<app>/<file>`. For a new version, upload the file under a new name (`npx wrangler r2 object put getworkdone-downloads/takeditor/<file> --file <file> --remote`; larger than 300 MB needs a multipart upload), then change the links and the version in the section.
-- **SVR and TEXTIN:** their pages and files are in the old Worker; upload new versions in `/admin/downloads` and `/admin/textin`. `public/dl-now.js` starts the download there.
+- **SVR and TEXTIN:** their pages and files are in the old Worker; upload new versions in `/admin/downloads` and `/admin/textin`. The newest installers may be hosted here instead (`lib/cf/hosted-apps.mjs`, files in the same R2 bucket). As soon as the old admin has the same version or a newer one, that file is used again. `public/dl-now.js` starts the download there.
 - The email is sent by the Worker in `workers/download-mail`, which has no public address.
 - `node test/downloads-test.mjs` checks all this.
 

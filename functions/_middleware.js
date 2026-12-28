@@ -1,3 +1,5 @@
+import { useHosted, showHosted } from '../lib/cf/hosted-apps.mjs';
+
 // Keeps the old getworkdone.space app addresses working after the domain moved to this Pages project.
 // Anything this site does not have itself (a 404 here), such as /svrdownload, /textindownload, /textin/*,
 // /admin/downloads, /podcastlab and the apps' /api/* calls, is passed through to the old "getworkdone" Worker.
@@ -7,10 +9,9 @@ const LEGACY_ORIGIN = 'https://getworkdone.cvwow.workers.dev';
 // Old marketing pages that were removed on purpose: never bring them back from the old Worker.
 const REMOVED = [/^\/(services|process|systems|project-gallery)(\/|$)/];
 
-// SVR and TEXTIN: after the sign-in the download starts by itself (public/dl-now.js). SVR's page said to open the email
-// first; TEXTIN's still says so, until its installers are uploaded in its admin (then add it to NO_EMAIL_FIRST).
+// SVR and TEXTIN: after the sign-in the download starts by itself (public/dl-now.js); their pages said to open the
+// email first. The newest installers may be hosted here (lib/cf/hosted-apps.mjs).
 const DOWNLOAD_PAGE = /^\/(svr|textin)download\/?$/;
-const NO_EMAIL_FIRST = ['svr'];
 const WORDS = [
   ['Your download link arrives in your Gmail', 'Downloads right after you sign in. We email you the link too'],
   ['ลิงก์ดาวน์โหลดส่งตรงเข้า Gmail ของคุณ', 'ล็อกอินแล้วโหลดได้ทันที และเราส่งลิงก์เข้า Gmail ให้ด้วย'],
@@ -19,7 +20,8 @@ const WORDS = [
 ];
 async function downloadPage(res, app) {
   let html = await res.text();
-  if (NO_EMAIL_FIRST.includes(app)) for (const [was, now] of WORDS) html = html.replaceAll(was, now);
+  if (useHosted(app, html)) html = showHosted(app, html);
+  for (const [was, now] of WORDS) html = html.replaceAll(was, now);
   html = html.replace('</body>', '<script src="/dl-now.js"></script></body>');
   const headers = new Headers(res.headers);
   for (const h of ['content-length', 'content-encoding', 'etag']) headers.delete(h);
