@@ -153,22 +153,12 @@
             "eyebrow": "Custom systems studio · est. 2026",
             "heading": "Custom systems that get work done.",
             "body": "We design and build tailor-made frontend and backend systems for companies that need better workflows, smarter operations, and cleaner data.",
-            "buttons": [
-              {
-                "label": "Start a Project",
-                "href": "/contact",
-                "style": "primary"
-              },
-              {
-                "label": "How we work",
-                "href": "/how-we-work",
-                "style": "secondary"
-              }
-            ],
+            "buttons": [],
             "tagline": "Inventory. HR. Finance. Operations. Reports. Approvals. Dashboards. Built around the way your business actually works.",
             "highlight": "done.",
             "size": "large",
-            "align": "center"
+            "align": "center",
+            "motion": "logo"
           }
         },
         {
@@ -223,6 +213,74 @@
                   "AI assistants",
                   "Notifications"
                 ]
+              },
+              {
+                "visual": "apps",
+                "title": "Ready-to-use web apps & programs",
+                "body": "Need something today? Open our web apps in any browser, on any system, or install our programs on Windows, Mac and Android.",
+                "points": [
+                  "Any browser",
+                  "Windows",
+                  "Mac",
+                  "Android"
+                ],
+                "apps": [
+                  {
+                    "name": "SVR",
+                    "logo": "/apps/svr.png",
+                    "href": "https://getworkdone.space/svrdownload"
+                  },
+                  {
+                    "name": "TEXTIN",
+                    "logo": "/apps/textin.png",
+                    "href": "https://getworkdone.space/textindownload"
+                  },
+                  {
+                    "name": "Takeditor",
+                    "logo": "/portal-icons/takeditor.png",
+                    "href": "/takeditordownload"
+                  },
+                  {
+                    "name": "Mover",
+                    "logo": "/portal-icons/mover.png",
+                    "href": "https://mover.getworkdone.space/get"
+                  },
+                  {
+                    "name": "BlackHole Timer",
+                    "logo": "/apps/blackhole-timer.png",
+                    "href": "/blackholetimerdownload"
+                  },
+                  {
+                    "name": "PromptCut",
+                    "logo": "/portal-icons/promptcut.png",
+                    "href": "https://promptcut.getworkdone.space/"
+                  },
+                  {
+                    "name": "PromptBuild",
+                    "logo": "/portal-icons/promptbuild.png",
+                    "href": "https://promptbuild.getworkdone.space/"
+                  },
+                  {
+                    "name": "PromptAds",
+                    "logo": "/portal-icons/promptads.svg",
+                    "href": "https://promptads.getworkdone.space/"
+                  },
+                  {
+                    "name": "PromptLive",
+                    "logo": "/portal-icons/promptlive.png",
+                    "href": "https://promptlive.getworkdone.space/"
+                  },
+                  {
+                    "name": "Podcast Lab",
+                    "logo": "/portal-icons/podcastlab.png",
+                    "href": "https://podcastlab.getworkdone.space/"
+                  },
+                  {
+                    "name": "Branditor",
+                    "logo": "/apps/branditor.svg",
+                    "href": "https://branditor.getworkdone.space/"
+                  }
+                ]
               }
             ],
             "buttons": [
@@ -241,20 +299,10 @@
           "data": {
             "heading": "Ready to build a system that fits your business?",
             "body": "Tell us what is slowing your team down. We'll map it with you and design the system that gets it done.",
-            "buttons": [
-              {
-                "label": "Start a Project",
-                "href": "/contact",
-                "style": "primary"
-              },
-              {
-                "label": "See how we work",
-                "href": "/how-we-work",
-                "style": "secondary"
-              }
-            ],
+            "buttons": [],
             "note": "No generic templates. No unnecessary complexity. Just the system your business actually needs.",
-            "highlight": "fits your business?"
+            "highlight": "fits your business?",
+            "size": "large"
           }
         }
       ]

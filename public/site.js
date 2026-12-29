@@ -30,7 +30,144 @@
   // Fade sections in as they scroll into view
   if ('IntersectionObserver' in window && !reduce) {
     const io = new IntersectionObserver((es) => es.forEach((en) => { if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); } }), { rootMargin: '0px 0px -8% 0px' });
-    document.querySelectorAll('main > section:not(:first-child) > .wrap').forEach((el) => { el.classList.add('reveal'); io.observe(el); });
+    document.querySelectorAll('main > section:not(:first-child) > .wrap').forEach((el) => {
+      if (el.querySelector('[data-scrub]')) return; /* these follow the scroll instead */ el.classList.add('reveal'); io.observe(el); });
+  }
+
+  // Scroll-driven motion. Without JS or with reduced motion everything simply shows in its final state.
+  if (reduce) document.querySelectorAll('svg').forEach((s) => s.pauseAnimations && s.pauseAnimations());
+  const scrubs = [...document.querySelectorAll('[data-scrub]')];
+  const morph = document.querySelector('[data-morph]');
+  if (!reduce && 'IntersectionObserver' in window && (scrubs.length || morph)) {
+    document.documentElement.classList.add('motion');
+    const clamp = (v) => Math.max(0, Math.min(1, v));
+    const pageTop = (el) => { let y = 0; for (let n = el; n; n = n.offsetParent) y += n.offsetTop; return y; }; // ignores transforms
+    // [starts, ends] = where the element's top is in the window, as a share of its height
+    const RANGE = { lit: [0.92, 0.5], card: [1, 0.62], grow: [1, 0.45] };
+    let marks = [];
+    let heroRun = 1;
+    let heroP = 0;
+    let queued = false;
+    const paint = () => {
+      queued = false;
+      const atEnd = scrollY + innerHeight >= document.documentElement.scrollHeight - 4;
+      marks.forEach((m) => {
+        const [a, b] = RANGE[m.kind];
+        const p = atEnd ? 1 : clamp((a - (m.top - scrollY) / innerHeight - m.lag) / (a - b));
+        if (p !== m.p) { m.p = p; m.el.style.setProperty('--p', p.toFixed(4)); }
+      });
+      if (morph) { heroP = clamp(scrollY / heroRun); morph.style.setProperty('--p', heroP.toFixed(4)); }
+    };
+    const queue = () => { if (!queued) { queued = true; requestAnimationFrame(paint); } };
+    const measure = () => {
+      marks = scrubs.map((el) => ({ el, kind: el.dataset.scrub, top: pageTop(el), p: -1,
+        // the right-hand card of a pair follows a moment later
+        lag: el.dataset.scrub === 'card' && el.offsetLeft > el.parentElement.offsetLeft + 40 ? 0.07 : 0 }));
+      if (morph) heroRun = Math.max(1, morph.offsetHeight - innerHeight);
+      queue();
+    };
+    measure();
+    addEventListener('scroll', queue, { passive: true });
+    addEventListener('resize', measure);
+    addEventListener('load', measure);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(measure);
+
+    // Illustrations draw themselves once, when their card is on screen; loops rest while off screen
+    const draw = new IntersectionObserver((es) => es.forEach((en) => {
+      en.target.classList.toggle('live', en.isIntersecting);
+      if (en.isIntersecting) en.target.classList.add('drawn');
+    }), { threshold: 0.35 });
+    document.querySelectorAll('.pillar-art').forEach((el) => draw.observe(el));
+
+    // Light follows the pointer across the cards
+    document.querySelectorAll('.pillar').forEach((el) => el.addEventListener('pointermove', (e) => {
+      const r = el.getBoundingClientRect();
+      el.style.setProperty('--mx', `${e.clientX - r.left}px`);
+      el.style.setProperty('--my', `${e.clientY - r.top}px`);
+    }));
+
+    if (morph) logoMorph(morph, () => heroP);
+  }
+
+  // Loose, drifting points pull together into the G logo as the hero scrolls
+  function logoMorph(root, progress) {
+    const cv = root.querySelector('canvas.morph');
+    const g = cv.getContext('2d');
+    if (!g) return;
+    const small = innerWidth < 700;
+    const LINKED = small ? 34 : 80;
+    const STEP = small ? 3 : 2; // fewer, larger points on phones
+    let w = 0; let h = 0; let pts = []; let raf = 0; let shown = true;
+    const mouse = { x: -999, y: -999 };
+    const size = () => {
+      const d = Math.min(devicePixelRatio || 1, 2);
+      w = cv.clientWidth; h = cv.clientHeight;
+      cv.width = Math.round(w * d); cv.height = Math.round(h * d);
+      g.setTransform(d, 0, 0, d, 0, 0);
+    };
+    const logo = new Image();
+    logo.onload = () => {
+      const N = 128;
+      const o = document.createElement('canvas'); o.width = o.height = N;
+      const og = o.getContext('2d', { willReadFrequently: true });
+      og.drawImage(logo, 0, 0, N, N);
+      let px;
+      try { px = og.getImageData(0, 0, N, N).data; } catch { return; }
+      const spots = [];
+      for (let y = 0; y < N; y += STEP) for (let x = 0; x < N; x += STEP) {
+        const i = (y * N + x) * 4;
+        if (px[i + 3] > 150) spots.push([x / N - 0.5, y / N - 0.5, `rgb(${px[i]},${px[i + 1]},${px[i + 2]})`]);
+      }
+      for (let i = spots.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [spots[i], spots[j]] = [spots[j], spots[i]]; }
+      pts = spots.map(([tx, ty, c], i) => ({
+        tx, ty, c, x: Math.random(), y: Math.random(), a: Math.random() * 6.28, s: 0.4 + Math.random() * 0.8,
+        late: Math.random() * 0.3, r: i < LINKED ? 1.7 : 0.6 + Math.random() * 0.5, lead: i < LINKED,
+      }));
+      size();
+      run();
+    };
+    logo.src = '/logo-mark.png';
+    function frame(t) {
+      raf = 0;
+      g.clearRect(0, 0, w, h);
+      const p = progress();
+      const side = Math.min(w * 0.72, h * 0.56, 480);
+      const cell = Math.max(2, (side / 128) * STEP * 0.78);
+      const time = t / 1000;
+      const lead = [];
+      for (const q of pts) {
+        // each point leaves at its own moment, then eases into place
+        let k = Math.max(0, Math.min(1, (p - 0.12 - q.late * 0.8) / 0.5));
+        k = k * k * (3 - 2 * k);
+        let x = q.x * w + Math.cos(time * 0.16 * q.s + q.a) * 34;
+        let y = q.y * h + Math.sin(time * 0.2 * q.s + q.a) * 30;
+        const dx = x - mouse.x; const dy = y - mouse.y; const d = Math.hypot(dx, dy);
+        if (d < 150 && d > 0) { const f = (1 - d / 150) * 26; x += (dx / d) * f; y += (dy / d) * f; }
+        const swirl = Math.sin(k * Math.PI) * 90;
+        x += (w / 2 + q.tx * side - x) * k + Math.cos(q.a) * swirl;
+        y += (h / 2 + q.ty * side - y) * k + Math.sin(q.a) * swirl;
+        const r = q.r * 2 + (cell - q.r * 2) * k;
+        g.globalAlpha = (q.lead ? 0.75 : 0.22) + (0.95 - (q.lead ? 0.75 : 0.22)) * k;
+        g.fillStyle = k > 0.5 ? q.c : '#6db8ff';
+        g.fillRect(x - r / 2, y - r / 2, r, r);
+        if (q.lead) lead.push([x, y]);
+      }
+      const web = 1 - Math.min(1, p / 0.45);
+      if (web > 0) {
+        g.strokeStyle = '#3d9bff'; g.lineWidth = 1;
+        for (let i = 0; i < lead.length; i++) for (let j = i + 1; j < lead.length; j++) {
+          const d = Math.hypot(lead[i][0] - lead[j][0], lead[i][1] - lead[j][1]);
+          if (d < 140) { g.globalAlpha = (1 - d / 140) * 0.3 * web; g.beginPath(); g.moveTo(...lead[i]); g.lineTo(...lead[j]); g.stroke(); }
+        }
+      }
+      run();
+    }
+    function run() { if (!raf && shown && !document.hidden && pts.length) raf = requestAnimationFrame(frame); }
+    addEventListener('resize', size);
+    document.addEventListener('visibilitychange', run);
+    root.addEventListener('pointermove', (e) => { if (e.pointerType === 'touch') return; const r = cv.getBoundingClientRect(); mouse.x = e.clientX - r.left; mouse.y = e.clientY - r.top; });
+    root.addEventListener('pointerleave', () => { mouse.x = mouse.y = -999; });
+    new IntersectionObserver((es) => { shown = es[es.length - 1].isIntersecting; run(); }).observe(root);
   }
 
   // App download pages: sign in with Google, then this device's file downloads at once; the others have a button

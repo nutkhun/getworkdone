@@ -409,3 +409,78 @@ section{border-top:1px solid color-mix(in srgb,var(--border) 60%,transparent)}
 .svc-intro{padding:34px 0;border-top:0}
 .svc-intro .sec-head:empty{display:none}
 .hero-fx+.svc-intro{margin-top:-1px}
+
+/* ============================================================
+   Home page motion. --p runs 0 → 1 with the scroll (site.js);
+   without it everything stays in its final state.
+   ============================================================ */
+.w{display:inline-block}
+
+/* hero: words rise in, then the points gather into the logo while the copy lets go */
+.morph{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+.hero-morph .hero-pin{position:relative;isolation:isolate;overflow:hidden;width:100%;min-height:calc(100svh - 68px);display:flex;align-items:center;padding:60px 0 120px}
+.hero-morph{display:block;padding:0;overflow:clip}
+.hero-morph .hero-copy{max-width:1100px}
+.hero-morph .tagline{font-size:1.02rem;margin-top:18px}
+@media (prefers-reduced-motion:no-preference){
+  .hero-morph h1 .w{animation:rise .9s cubic-bezier(.16,1,.3,1) backwards;animation-delay:calc(.1s + var(--k)*.09s)}
+  .hero-morph .pill{animation:rise .8s cubic-bezier(.16,1,.3,1) backwards}
+  .hero-morph .lead{animation:rise .9s cubic-bezier(.16,1,.3,1) .65s backwards}
+  .hero-morph .tagline{animation:rise .9s cubic-bezier(.16,1,.3,1) .8s backwards}
+}
+@keyframes rise{from{opacity:0;transform:translateY(.5em);filter:blur(10px)}}
+.motion .hero-morph{height:190svh}
+.motion .hero-morph .hero-pin{position:sticky;top:0;height:100svh;min-height:0;padding:68px 0 90px}
+.motion .hero-morph .hero-copy{opacity:clamp(0,calc(1.35 - var(--p,0)*3.6),1);scale:calc(1 + var(--p,0)*.22);translate:0 calc(var(--p,0)*-60px)}
+.motion .hero-morph .scroll-cue{opacity:clamp(0,calc(1 - var(--p,0)*6),1)}
+.motion .hero-morph .fx-arcs{transform:translate(-50%,-50%) scale(calc(1 - var(--p,0)*.45))}
+
+/* section heading lights up word by word */
+.motion .lit .w{opacity:clamp(.14,calc(var(--p,0)*(var(--n) + 1) - var(--k)),1)}
+
+/* cards swing up into place */
+.pillar{position:relative}
+.motion .pillars{perspective:1500px}
+.motion .pillar{opacity:clamp(0,calc(var(--p,0)*1.8),1);translate:0 calc((1 - var(--p,0))*110px);rotate:x calc((1 - var(--p,0))*-24deg)}
+.pillar::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .3s;background:radial-gradient(420px circle at var(--mx,50%) var(--my,50%),rgba(95,180,255,.13),transparent 70%)}
+@media (hover:hover){.pillar:hover::after{opacity:1}}
+
+/* illustrations draw themselves */
+.v-step{fill:none;stroke:#8fd0ff;stroke-width:2;opacity:0}
+.motion .v-draw{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 1.6s ease .2s}
+.motion .drawn .v-draw{stroke-dashoffset:0}
+.motion .v-grow{transform-box:fill-box;transform-origin:bottom;transform:scaleY(0);transition:transform .9s cubic-bezier(.16,1,.3,1) calc(var(--k)*.09s)}
+.motion .drawn .v-grow{transform:none}
+.motion .v-donut{stroke-dashoffset:150;transition:stroke-dashoffset 1.5s cubic-bezier(.16,1,.3,1) .2s}
+.motion .drawn .v-donut{stroke-dashoffset:0}
+.motion .live .v-step{animation:step 5s linear infinite;animation-delay:calc(var(--k)*1s)}
+@keyframes step{0%,24%,100%{opacity:0}4%,16%{opacity:1}}
+
+/* ready-to-use apps */
+.pillar-wide{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);align-items:center}
+.pillar-wide .pillar-art{padding:20px;height:100%;display:grid;place-items:center;background:radial-gradient(circle at 50% 50%,rgba(61,155,255,.2),transparent 62%)}
+.pillar-wide .pillar-body{padding:36px 36px 36px 12px}
+.pillar-wide .pillar-body h3{font-size:clamp(1.6rem,2.8vw,2.2rem)}
+.app-links{margin-top:22px}
+.app-links a{font-size:.88rem;padding:7px 14px 7px 8px;color:var(--text)}
+.orbit{position:relative;width:min(100%,430px);aspect-ratio:1}
+.orb-ring{position:absolute;border-radius:50%;border:1px solid rgba(95,180,255,.22);animation:arc-spin 70s linear infinite paused}
+.orb-in{inset:23%;animation-direction:reverse;animation-duration:48s;border-style:dashed}
+.orb-out{inset:7%}
+.orb-arm{position:absolute;left:50%;top:50%;width:50%;height:0;transform-origin:0 0;transform:rotate(var(--a))}
+.orb-arm span{position:absolute;right:-26px;top:-26px;width:52px;height:52px;transform:rotate(calc(var(--a)*-1))}
+.orb-arm img{width:100%;height:100%;object-fit:contain;border-radius:13px;background:#0e1b29;box-shadow:0 0 0 1px rgba(150,205,255,.35);animation:arc-spin 70s linear infinite reverse paused;filter:drop-shadow(0 6px 14px rgba(0,0,0,.6))}
+.orb-in img{animation-direction:normal;animation-duration:48s}
+.motion .live .orb-ring,.motion .live .orb-arm img{animation-play-state:running}
+.orb-core{position:absolute;inset:0;display:grid;place-items:center}
+.orb-core img{width:21%;height:auto;filter:drop-shadow(0 0 22px rgba(61,155,255,.75))}
+@media (max-width:860px){.pillar-wide{grid-template-columns:minmax(0,1fr)}.pillar-wide .pillar-body{padding:6px 28px 28px}}
+@media (max-width:480px){.orb-arm span{width:40px;height:40px;right:-20px;top:-20px}.orb-arm img{border-radius:10px}}
+
+/* oversized closing line */
+.cta-lg{padding:clamp(120px,20vh,220px) 0}
+.cta-lg .cta h2{font-size:clamp(3rem,10.4vw,8.4rem);line-height:.98;letter-spacing:-.04em;max-width:none;margin-bottom:.35em}
+.cta-lg .cta h2 .text-gradient{padding-bottom:.12em;margin-bottom:-.12em}
+.cta-lg .cta p{font-size:1.15rem}
+.cta-lg .cta .note{font-size:.95rem}
+.motion .cta-lg h2{scale:calc(.6 + var(--p,0)*.4);opacity:clamp(.1,calc(var(--p,0)*1.3),1)}
