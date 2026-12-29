@@ -4,6 +4,7 @@
 'use strict';
 const fs = require('fs');
 const path = require('path');
+const crypto = require('crypto');
 const { renderPage, render404 } = require('../lib/render');
 const pkg = require('../package.json');
 
@@ -16,13 +17,18 @@ fs.rmSync(OUT, { recursive: true, force: true });
 const skipHidden = (src) => !path.basename(src).startsWith('.');
 fs.cpSync(path.join(ROOT, 'public'), OUT, { recursive: true, filter: skipHidden });
 
+// Browsers keep site.css / site.js for hours. A version taken from the file's content makes them
+// fetch the new one together with the new page.
+const stamp = (html) => html.replace(/"\/(site\.(?:css|js))"/g, (_, f) =>
+  `"/${f}?v=${crypto.createHash('sha256').update(fs.readFileSync(path.join(OUT, f))).digest('hex').slice(0, 10)}"`);
+
 // Pages
 const pages = content.pages.filter((p) => p.published);
 for (const page of pages) {
   fs.mkdirSync(path.join(OUT, page.slug), { recursive: true });
-  fs.writeFileSync(path.join(OUT, page.slug, 'index.html'), renderPage(content, page, { path: `/${page.slug}` }));
+  fs.writeFileSync(path.join(OUT, page.slug, 'index.html'), stamp(renderPage(content, page, { path: `/${page.slug}` })));
 }
-fs.writeFileSync(path.join(OUT, '404.html'), render404(content));
+fs.writeFileSync(path.join(OUT, '404.html'), stamp(render404(content)));
 fs.writeFileSync(path.join(OUT, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${pages.map((p) => `<url><loc>${cfg.siteUrl}/${p.slug}</loc></url>`).join('')}</urlset>\n`);
 fs.writeFileSync(path.join(OUT, 'robots.txt'), `User-agent: *\nDisallow: /admin\nDisallow: /api\nSitemap: ${cfg.siteUrl}/sitemap.xml\n`);
 
