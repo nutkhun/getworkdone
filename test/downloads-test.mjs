@@ -23,7 +23,7 @@ const ask = async (app = 'takeditor', e = env) => { const r = await auth.onReque
 mailOk = false; let r = await ask();
 check('the email fails: the download is there all the same', r.ok && r.files.length === 2 && r.emailed === false, r);
 mailOk = true; r = await ask();
-check('signed in: both files, for Windows and Android', r.ok && r.files[0].os === 'win' && r.files[0].url === 'https://getworkdone.space/files/takeditor/Takeditor-V7.exe' && r.files[1].os === 'android' && r.emailed, r);
+check('signed in: both files, for Windows and Android', r.ok && r.files[0].os === 'win' && r.files[0].url === 'https://getworkdone.space/files/takeditor/Takeditor-V8.exe' && r.files[1].os === 'android' && r.emailed, r);
 check('one email with both links', sent.length === 1 && sent[0].to === 'Visitor@example.com' && r.files.every((f) => sent[0].html.includes(f.url) && sent[0].text.includes(f.url)), sent);
 check('a name can’t put HTML in the email', !sent[0].html.includes('A <b>'));
 await ask(); check('again the same day: no second email', sent.length === 1);
