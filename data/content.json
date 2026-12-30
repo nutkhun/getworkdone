@@ -1083,11 +1083,18 @@
             "body": "A simpler desktop on top of Windows. Find your files, chat with AI, and keep your calendar, social pages, LINE, Gmail and apps in one window. Thai and English. This is an early version.",
             "features": [],
             "badge": "Free",
-            "version": "",
+            "version": "0.2.0",
             "platforms": [
               "Windows 10 & 11"
             ],
-            "files": [],
+            "files": [
+              {
+                "label": "Download for Windows",
+                "url": "/files/promptos/PromptOS-Setup-0.2.0.exe",
+                "os": "win",
+                "size": "113 MB"
+              }
+            ],
             "comingSoon": "PromptOS is almost ready. We’ll email you the download link as soon as it is.",
             "gateTitle": "Sign in to download",
             "gateText": "Sign in with your Google account (Gmail). The download starts right away, and we email you the link too.",
