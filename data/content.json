@@ -453,7 +453,7 @@
       "slug": "online-services",
       "title": "Online Services",
       "seoTitle": "Online Services — getworkdone",
-      "seoDescription": "PromptCut, PromptBuild, PromptAds, PromptLive, Podcast Lab and Branditor: online services built and run by getworkdone.",
+      "seoDescription": "PromptCut, PromptBuild, PromptAds, PromptLive, Podcast Lab, Branditor and PromptCont: online services built and run by getworkdone.",
       "published": true,
       "sections": [
         {
@@ -659,6 +659,36 @@
                   "accentText": "#ffffff",
                   "accent2": "#141415",
                   "border": "#e8e8ea",
+                  "fontHeading": "Inter",
+                  "fontBody": "Inter"
+                }
+              },
+              {
+                "logo": "",
+                "name": "PromptCont",
+                "kicker": "Content management",
+                "tagline": "Plan, create and approve content together.",
+                "body": "PromptCont gives teams one place to plan content, organize assets and manage reviews before publishing.",
+                "features": [
+                  "Plan campaigns in a shared content calendar",
+                  "Organize creative assets and drafts",
+                  "Collect feedback and manage approvals"
+                ],
+                "url": "https://promptcont.getworkdone.space/",
+                "buttonLabel": "Open PromptCont",
+                "image": "",
+                "mock": "",
+                "mockText": "PromptCont",
+                "theme": {
+                  "mode": "dark",
+                  "background": "#111310",
+                  "surface": "#1c2019",
+                  "text": "#f7f8f3",
+                  "muted": "#b9c0b2",
+                  "accent": "#adff2f",
+                  "accentText": "#141811",
+                  "accent2": "#d8ff9c",
+                  "border": "#333b2c",
                   "fontHeading": "Inter",
                   "fontBody": "Inter"
                 }
