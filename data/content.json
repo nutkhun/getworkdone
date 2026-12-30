@@ -798,6 +798,17 @@
                 "badge": "Free"
               },
               {
+                "icon": "/portal-icons/promptos.png",
+                "name": "PromptOS",
+                "body": "A simpler desktop on top of Windows. Find your files, chat with AI, and keep your calendar, social pages, LINE, Gmail and apps in one window. Thai and English. This is an early version.",
+                "platforms": [
+                  "Windows 10 & 11"
+                ],
+                "buttonLabel": "Get PromptOS",
+                "href": "/promptos/download",
+                "badge": "Free"
+              },
+              {
                 "icon": "/portal-icons/mover.png",
                 "name": "Mover",
                 "body": "Send files between your phone, tablet and computer. No sign-in needed to download.",
@@ -1047,6 +1058,41 @@
             "gateText": "Sign in with your Google account (Gmail). The download starts right away, and we email you the link too.",
             "googleClientId": "62268510807-scem6benbk9ge1prk335knqd38488hsn.apps.googleusercontent.com",
             "installHelp": "Windows warning? Click More info → Run anyway. Android: allow your browser to install apps when it asks."
+          }
+        }
+      ]
+    },
+    {
+      "id": "promptosdownload",
+      "slug": "promptos/download",
+      "title": "PromptOS download",
+      "seoTitle": "Download PromptOS · getworkdone",
+      "seoDescription": "Download PromptOS, a simpler desktop on top of Windows. Free, in Thai and English.",
+      "published": true,
+      "sections": [
+        {
+          "id": "promptos-download",
+          "type": "appDownload",
+          "hidden": false,
+          "data": {
+            "appId": "promptos",
+            "icon": "/portal-icons/promptos.png",
+            "name": "PromptOS",
+            "heading": "Get PromptOS.",
+            "highlight": "PromptOS.",
+            "body": "A simpler desktop on top of Windows. Find your files, chat with AI, and keep your calendar, social pages, LINE, Gmail and apps in one window. Thai and English. This is an early version.",
+            "features": [],
+            "badge": "Free",
+            "version": "",
+            "platforms": [
+              "Windows 10 & 11"
+            ],
+            "files": [],
+            "comingSoon": "PromptOS is almost ready. We’ll email you the download link as soon as it is.",
+            "gateTitle": "Sign in to download",
+            "gateText": "Sign in with your Google account (Gmail). The download starts right away, and we email you the link too.",
+            "googleClientId": "62268510807-scem6benbk9ge1prk335knqd38488hsn.apps.googleusercontent.com",
+            "installHelp": "Windows warning? Click More info → Run anyway."
           }
         }
       ]
