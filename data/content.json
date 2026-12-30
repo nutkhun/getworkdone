@@ -1034,7 +1034,7 @@
             "body": "Template video editor for Windows, with a phone app for Android. Record webcam, phone cameras and voice-over straight onto the timeline.",
             "features": [],
             "badge": "Free",
-            "version": "8",
+            "version": "9",
             "platforms": [
               "Windows",
               "Android phone app"
@@ -1042,7 +1042,7 @@
             "files": [
               {
                 "label": "Download for Windows",
-                "url": "/files/takeditor/Takeditor-V8.exe",
+                "url": "/files/takeditor/Takeditor-V9.exe",
                 "os": "win",
                 "size": "191 MB"
               },
